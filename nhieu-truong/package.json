@@ -1,0 +1,9 @@
+{
+  "name": "xep-tkb-nhieu-truong",
+  "version": "5.0.0",
+  "private": true,
+  "description": "Công cụ phân công giảng viên vào thời khoá biểu, dùng cho nhiều trường (chạy offline trong trình duyệt)",
+  "scripts": { "build": "node build.js", "test": "node test/ui_test.js" },
+  "dependencies": { "xlsx": "0.18.5", "exceljs": "4.4.0" },
+  "devDependencies": { "jsdom": "31.3.0" }
+}

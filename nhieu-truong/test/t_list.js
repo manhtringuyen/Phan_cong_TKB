@@ -1,0 +1,23 @@
+// Kiểm thử file kiểu danh sách (giống mẫu HUCE)
+const C = require('../src/core.js'), XLSX = require('xlsx');
+const H = ['Mã HP', 'Tên học phần', 'Lớp', 'Thứ', 'Tiết', 'Tuần học', 'Phòng', 'Giảng viên'];
+const rows = [['DANH SÁCH LỚP HỌC PHẦN HK2 2026-2027'], [], H];
+const add = (code, name, cls, day, per, weeks, room) => rows.push([code, name, cls, String(day), per, weeks, room, '']);
+['71KD1', '71KD2', '71KD3', '71KDE1'].forEach((c, i) => { add('351641', 'Đồ án kiến trúc 1', c, 2 + i % 3, i % 2 ? '7-9' : '1-3', '1-15', 'A' + (301 + i)); });
+add('353302', 'Lịch sử kiến trúc 2', '70KD1', 3, '4-6', '1-15', 'H101');
+add('356120', 'Lịch sử nội thất', '69NT1', 5, '13-15', '1-10', 'Online');
+const ws = XLSX.utils.aoa_to_sheet(rows), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'TKB');
+const P = C.newProfile(); P.info.periodsPerShift = 3; P.info.shiftsPerDay = 5; P.shifts = C.makeShifts(P.info); P.cal.w1 = '2027-01-04'; P.cal.nWeeks = 15; P.cal.blocks = [{ name: 'Block 1', from: 1, to: 15 }];
+console.log('shifts', P.shifts.map(s => s.name + ' ' + s.start + '-' + s.end).join(', '));
+const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+const imp = C.importWorkbook(P, XLSX, XLSX.read(buf), 'TKB_HUCE.xlsx');
+console.log('kind', imp.kind, 'n', imp.sessions.length, imp.det.sheets[0].l.map);
+C.applyImport(P, imp, buf.toString('base64'));
+P.sessions.forEach(s => console.log(' ', s.id, C.thuShort(s.day), 'ca', s.shift, s.room, C.clsLabel(s, P), s.name, 'tuần', C.fmtWeeks(s.weeks), 'mode', s.mode, s.flag || ''));
+console.log('pending', C.pendingImport(P));
+for (const c of Object.values(P.courses)) c.depts = ['Bộ môn 1'];
+['Trí', 'Lân', 'Chung', 'Thắng', 'Giang'].forEach(n => P.teachers.push(C.newTeacher(P, { full: 'Nguyễn ' + n, name: n })));
+const r = C.autoAssign(P, { dept: '*' });
+console.log('auto', r.miss, r.bad);
+console.log(C.exportCells(P, 'short'));
+const A = C.analyze(P, {}); console.log('Tết 2027 hits', A.holHits.length, A.holHits.slice(0, 3).map(h => h.date + ' ' + h.hol.name));
