@@ -24,7 +24,7 @@ function persist() {
     localStorage.setItem(LS_P + S.id, JSON.stringify(S));
     localStorage.setItem(LS_CUR, S.id);
     const idx = loadIdx().filter(x => x.id !== S.id);
-    idx.unshift({ id: S.id, name: S.info.school || 'Hồ sơ chưa đặt tên', term: S.info.term + ' ' + S.info.year, at: new Date().toISOString() });
+    idx.unshift({ id: S.id, name: S.info.school || 'Hồ sơ chưa đặt tên', term: C.termLabel(S.info), at: new Date().toISOString() });
     saveIdx(idx);
   } catch (e) { toast('Bộ nhớ trình duyệt đã đầy. Hãy bấm “Lưu hồ sơ” để giữ dữ liệu ra file.'); }
 }
@@ -68,18 +68,43 @@ const deptLabel = () => ui.dept === '*' ? 'các bộ môn' : ui.dept;
 /* ================= khung chính ================= */
 const VIEWS = [['home', '', 'Tổng quan'], ['profile', 1, 'Hồ sơ trường'], ['import', 2, 'Nhập file'], ['courses', 3, 'Lớp · nhóm · môn'], ['gv', 4, 'Giảng viên'], ['assign', 5, 'Phân công'], ['load', 6, 'Tải giờ & xuất']];
 const locked = v => ['courses', 'gv', 'assign', 'load'].includes(v) && !S.importOK;
+function elKey(el) {
+  if (!el || !el.attributes || !el.closest || !el.closest('#main')) return null;
+  for (const a of el.attributes) if (a.name.startsWith('data-') && !['data-l'].includes(a.name)) return { n: a.name, v: a.value };
+  if (el.id) return { n: 'id', v: el.id };
+  return null;
+}
+function findKey(k) { if (!k) return null; return [...document.querySelectorAll('#main [' + k.n + ']')].find(e => e.getAttribute(k.n) === k.v) || null; }
+let FLASHKEY = null;
 function render() {
   if (!S) return;
+  const mainEl = $('#main'), prevView = mainEl.dataset.view;
+  const keepScroll = prevView === ui.view;
+  const sc = keepScroll ? { win: window.scrollY || 0, main: mainEl.scrollTop, tw: [...mainEl.querySelectorAll('.tw,.tkw,.wkw,.lv,.pal,.issp,.mid')].map(e => [e.scrollTop, e.scrollLeft]) } : null;
+  const ae = document.activeElement, fk = keepScroll ? elKey(ae) : null;
+  const sel = fk && ae && typeof ae.selectionStart === 'number' ? [ae.selectionStart, ae.selectionEnd] : null;
+  renderInner();
+  mainEl.dataset.view = ui.view;
+  if (sc) {
+    mainEl.scrollTop = sc.main;
+    const tws = [...mainEl.querySelectorAll('.tw,.tkw,.wkw,.lv,.pal,.issp,.mid')];
+    sc.tw.forEach((v, i) => { if (tws[i]) { tws[i].scrollTop = v[0]; tws[i].scrollLeft = v[1]; } });
+    try { if (Math.abs((window.scrollY || 0) - sc.win) > 2) window.scrollTo(0, sc.win); } catch (e) { }
+    if (fk) { const el = findKey(fk); if (el && el !== document.activeElement && $('#modal').hidden) { try { el.focus({ preventScroll: true }); if (sel && typeof el.setSelectionRange === 'function') el.setSelectionRange(sel[0], sel[1]); } catch (e) { } } }
+  }
+  if (FLASHKEY) { const el = findKey(FLASHKEY); const row = el && (el.closest('tr') || el.closest('.scard') || el.closest('label')); if (row) { row.classList.add('just'); setTimeout(() => row.classList.remove('just'), 2000); } FLASHKEY = null; }
+}
+function renderInner() {
   if (locked(ui.view)) ui.view = 'import';
   A = C.analyze(S, { dept: ui.dept, weeks: ui.view === 'load' && ui.block !== 'all' ? curWeeks() : null });
   TG = C.targets(S, A);
   $('#tabs').innerHTML = VIEWS.map(([v, n, l]) => `<button data-v="${v}" class="${ui.view === v ? 'on' : ''}" ${locked(v) ? 'disabled title="Cần nhập file và xử lý hết các mục ở bước 2"' : ''}>${n !== '' ? `<i>${n}</i>` : ''}${l}</button>`).join('');
-  $('#sub').textContent = (S.info.school || 'Hồ sơ chưa đặt tên') + ' · ' + S.info.term + ' ' + S.info.year + (S.src ? ' · ' + S.src.fileName : '');
+  $('#sub').textContent = (S.info.school || 'Hồ sơ chưa đặt tên') + ' · ' + C.termLabel(S.info) + (S.src ? ' · ' + S.src.fileName : '');
   $('#bUndo').disabled = !undoS.length; $('#bRedo').disabled = !redoS.length;
   $$('#mnav button').forEach(b => b.classList.toggle('on', b.dataset.m === mobileKey()));
   const f = { home: renderHome, profile: renderProfile, import: renderImport, courses: renderCourses, gv: renderGV, assign: renderAssign, load: renderLoad }[ui.view];
   closePop();
-  $('#main').classList.toggle('full', ui.view === 'assign');
+  $('#main').classList.toggle('full', ['assign', 'courses', 'gv'].includes(ui.view));
   $('#main').innerHTML = f();
   refreshDetail();
   if (ui.view === 'home' || ui.view === 'import') bindDrop();
@@ -90,6 +115,10 @@ function go(v) { if (!VIEWS.some(x => x[0] === v)) return; if (locked(v)) { toas
 /* ================= Tổng quan ================= */
 function renderHome() {
   const p = C.pendingImport(S), idx = loadIdx();
+  const fresh = !S.src && !S.teachers.length && !S.info.school;
+  const phone = fresh ? `<section class="card mobile-first"><h2>Bắt đầu</h2><p>${idx.length > 1 ? 'Chọn hồ sơ ở dưới, hoặc mở file hồ sơ đã lưu.' : 'Chưa có hồ sơ trên điện thoại này. Mở file hồ sơ đã lưu, hoặc tải file lịch của Phòng Đào tạo.'}</p>
+   <div class="row"><label class="btn pri">Chọn file lịch<input type="file" accept=".xlsx,.xls,.xlsm,.csv" id="fPdtM" hidden></label><label class="btn">Mở file hồ sơ<input type="file" accept=".json,application/json" data-openfile hidden></label></div>
+   <p class="hint">Ghép cột và xác nhận thông tin làm tốt hơn trên máy tính. Điện thoại dùng để xem lịch, phân công nhanh và xem tải giờ.</p></section>` : '';
   const st = [['profile', 'Bước 1 · làm một lần mỗi trường', 'Hồ sơ trường', 'Ca, tiết, ngày học, block, phòng, quy đổi giờ', !!S.cal.w1],
   ['import', 'Bước 2 · mỗi học kỳ', 'Nhập file và ghép cột', 'Nhận dạng mẫu, tách lớp, nhóm, ghi chú ngày', S.importOK],
   ['courses', 'Bước 3', 'Rà lớp, nhóm, môn', 'Gộp tên trùng, gán môn cho một hoặc nhiều bộ môn', Object.values(S.courses).some(c => c.depts.length)],
@@ -97,7 +126,7 @@ function renderHome() {
   ['assign', 'Bước 5', 'Phân công GV', 'Một hay nhiều GV mỗi buổi; xem theo phòng, tuần, block', Object.keys(S.asg).length > 0],
   ['load', 'Bước 6', 'Tải giờ, kiểm tra, xuất', 'Biểu đồ, thống kê, TKB từng GV; xuất đúng mẫu trường', false]];
   const I = S.info;
-  return `<p class="kick">Công cụ thời khoá biểu</p><h1 class="pg">${esc(I.school || 'Hồ sơ trường mới')}</h1>
+  return `${phone}<p class="kick">Công cụ thời khoá biểu</p><h1 class="pg">${esc(I.school || 'Hồ sơ trường mới')}</h1>
   <p class="lead">Mỗi trường có một hồ sơ riêng: ca học, số tiết, ngày bắt đầu, block, phòng, cách tính giờ. File nào của Phòng Đào tạo cũng được quy về một đơn vị chung là <b>buổi học</b>. Nhóm chuyên môn hoặc bộ môn chỉ việc gán giảng viên vào từng buổi, rồi xuất lại đúng bảng mẫu của trường. Công cụ chạy offline; mỗi trường lưu thành một file hồ sơ riêng.</p>
   <h3 class="sh">Các bước thực hiện</h3>
   <div class="steps">${st.map(([v, a, b, c, done]) => `<button class="step ${done ? 'done' : ''}" data-go="${v}" ${locked(v) ? 'disabled' : ''}><small>${a}${done ? ' · ✓' : ''}</small><b>${b}</b><span>${c}</span></button>`).join('')}</div>
@@ -106,8 +135,9 @@ function renderHome() {
     <div class="form">
      <label>Tên trường<input type="text" data-info="school" value="${esc(I.school)}" placeholder="vd. Trường B"></label>
      <label>Đơn vị lập biểu<input type="text" data-info="unit" value="${esc(I.unit)}" placeholder="vd. Khoa Kiến trúc"></label>
-     <label>Năm học<input type="text" data-info="year" value="${esc(I.year)}" list="dlYear"><datalist id="dlYear"><option>2026-2027</option><option>2027-2028</option></datalist></label>
-     <label>Học kỳ<select data-info="term">${['Học kỳ I', 'Học kỳ II', 'Học kỳ hè'].map(x => opt(x, x, I.term)).join('')}</select></label>
+     <label>Năm học<select data-info="year">${C.yearOptions(I.year).map(x => opt(x, x, I.year)).join('')}</select></label>
+     <label>Học kỳ<select data-info="term">${['1', '2', '3'].map(x => opt(x, x, I.term)).join('')}</select></label>
+     <label>Block<select data-info="block">${opt('', '—', I.block || '')}${['Block 1', 'Block 2'].map(x => opt(x, x, I.block || '')).join('')}</select></label>
      <label>Số ngày học trong tuần<input type="number" min="1" max="7" data-info="daysPerWeek" value="${esc(I.daysPerWeek)}"></label>
      <label>Số ca học trong ngày<input type="number" min="1" max="4" data-info="shiftsPerDay" value="${esc(I.shiftsPerDay)}"></label>
      <label>Số tiết trong một ca<input type="number" min="1" max="8" data-info="periodsPerShift" value="${esc(I.periodsPerShift)}"></label>
@@ -146,7 +176,9 @@ function renderProfile() {
   <div class="grid2">
   <section class="card"><h2>Khung thời gian của học kỳ</h2>
    <div class="form">
-    <label>Năm học, học kỳ<input type="text" value="${esc(S.info.term + ' ' + S.info.year)}" disabled></label>
+    <label>Năm học<select data-info="year">${C.yearOptions(S.info.year).map(x => opt(x, x, S.info.year)).join('')}</select></label>
+    <label>Học kỳ<select data-info="term">${['1', '2', '3'].map(x => opt(x, x, S.info.term)).join('')}</select></label>
+    <label>Block<select data-info="block">${opt('', '—', S.info.block || '')}${['Block 1', 'Block 2'].map(x => opt(x, x, S.info.block || '')).join('')}</select></label>
     <label>Thứ Hai của tuần 1 ${cal.w1Guess ? '<span class="badge guess">suy đoán</span>' : ''}<input type="date" data-cal="w1" value="${esc(cal.w1)}"></label>
     <label>Số tuần của học kỳ<input type="number" min="1" max="30" data-cal="nWeeks" value="${esc(cal.nWeeks)}"></label>
     <label>Tuần nghỉ riêng của trường<input type="text" data-cal="offWeeks" value="${esc(cal.offWeeks)}" placeholder="vd. 6 hoặc 6-7"></label>
@@ -332,24 +364,25 @@ function renderCourses() {
   if (ui.dept === '_none') keys = keys.filter(k => !S.courses[k].depts.length);
   else if (ui.dept !== '*' && ui.cdOnly) keys = keys.filter(k => S.courses[k].depts.includes(ui.dept));
   if (q) keys = keys.filter(k => C.fold(S.courses[k].name).includes(q));
-  keys.sort((a, b) => (S.courses[b].depts.length > 0) - (S.courses[a].depts.length > 0) || S.courses[a].name.localeCompare(S.courses[b].name, 'vi'));
+  const firstRow = k => { const a = cr.get(k) || []; return Math.min(...a.map(x => S.sessions.indexOf(x))); };
+  keys.sort(ui.cOrd === 'name' ? (a, b) => S.courses[a].name.localeCompare(S.courses[b].name, 'vi') : (a, b) => firstRow(a) - firstRow(b));
   const desc = arr => { const ds = C.uniq(arr.map(s => s.self ? 'Tự xếp' : C.thuName(s.day))); const shs = C.uniq(arr.filter(s => !s.self).map(s => s.shift)); const rs = C.uniq(arr.map(s => s.room).filter(Boolean)); return [ds.length > 2 ? ds.length + ' ngày' : ds.join(', '), shs.length > 1 ? 'Nhiều ca' : shs.length ? shName(shs[0]) + ' ' + C.shiftTime(S, shs[0]) : '—', rs.length > 3 ? rs.length + ' phòng' : rs.join(', ')]; };
   const nIn = ui.dept === '*' ? Object.values(S.courses).filter(c => c.depts.length).length : Object.values(S.courses).filter(c => c.depts.includes(ui.dept)).length;
   return `<p class="kick">Thông tin tổng hợp về ngành học, khoá học, lớp học và môn học</p><h1 class="pg">Lớp, nhóm và môn</h1>
   <p class="lead">Kiểm tra lại các thông tin về ngành học, khoá học, lớp học, nhóm. Sau đó chọn các môn thuộc bộ môn của bạn.</p>
   <section class="card"><h2>Ngành · khoá · lớp · nhóm</h2>
-   <div class="tw"><table class="t"><tbody>${[...byMajor.entries()].sort((a, b) => a[0].localeCompare(b[0], 'vi')).map(([m, cls]) => `<tr><td class="nowrap"><b>${esc(m)}</b></td><td><input type="text" data-major="${esc(m)}" value="${esc(S.majors[m] || C.MAJOR_GUESS[m] || '')}" placeholder="Tên ngành" style="width:140px"> ${!S.majors[m] && C.MAJOR_GUESS[m] ? '<span class="badge guess">suy đoán</span>' : ''}</td><td>${[...cls.entries()].sort((a, b) => a[0].localeCompare(b[0], 'vi', { numeric: true })).map(([b, gs]) => `<span class="chip ${C.isSpecial(S, b) ? 't' : ''}">${esc(b)}${gs.size ? ' · nhóm ' + [...gs].sort((x, y) => x.localeCompare(y, 'vi', { numeric: true })).join(', ') : ''}${C.isSpecial(S, b) ? ' · ' + esc(S.special.name) : ''}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table></div>
+   <div class="tw"><table class="t mj"><thead><tr><th>Mã ngành</th><th>Tên ngành</th><th>Khoá · lớp</th><th>Nhóm</th><th>Ghi chú</th></tr></thead><tbody>${[...byMajor.entries()].sort((a, b) => a[0].localeCompare(b[0], 'vi')).map(([m, cls]) => `<tr><td class="nowrap"><b>${esc(m)}</b></td><td><input type="text" data-major="${esc(m)}" value="${esc(S.majors[m] || C.MAJOR_GUESS[m] || '')}" placeholder="Tên ngành" style="width:140px"> ${!S.majors[m] && C.MAJOR_GUESS[m] ? '<span class="badge guess">suy đoán</span>' : ''}</td><td>${[...cls.entries()].sort((a, b) => a[0].localeCompare(b[0], 'vi', { numeric: true })).map(([b, gs]) => `<span class="chip ${C.isSpecial(S, b) ? 't' : ''}">${esc(b)}${gs.size ? ' · nhóm ' + [...gs].sort((x, y) => x.localeCompare(y, 'vi', { numeric: true })).join(', ') : ''}${C.isSpecial(S, b) ? ' · ' + esc(S.special.name) : ''}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table></div>
   </section>
   <section class="card"><h2>Môn học lấy từ file tổng <span class="badge">${keys.length} môn</span> <span class="badge ok">${nIn} môn đã gán ${ui.dept === '*' ? 'bộ môn' : 'cho ' + esc(ui.dept)}</span></h2>
    <div class="toolbar"><span class="grp"><span class="lab">Nhóm chuyên môn/Bộ môn</span><select data-ui="dept">${deptOpts(ui.dept)}${opt('_none', 'Chưa gán bộ môn', ui.dept)}</select></span>
     ${ui.dept !== '*' && ui.dept !== '_none' ? `<label><input type="checkbox" data-ui="cdOnly" ${ui.cdOnly ? 'checked' : ''}> Chỉ hiện môn của ${esc(ui.dept)}</label>` : ''}
-    <input type="search" data-ui="q" value="${esc(ui.q)}" placeholder="Tìm môn" style="width:200px"><button data-act="addCourse">+ Thêm môn</button></div>
-   <div class="tw" style="max-height:640px"><table class="t"><thead><tr><th>Nhóm chuyên môn/Bộ môn</th><th>Môn</th><th>Loại</th><th>GV mỗi buổi</th><th>Chia GV</th><th>Ngày học</th><th>Giờ học</th><th>Phòng học</th><th>Lớp · nhóm · buổi/tuần</th></tr></thead><tbody>
+    <input type="search" data-ui="q" value="${esc(ui.q)}" placeholder="Tìm môn" style="width:200px"><span class="grp"><span class="lab">Thứ tự</span><select data-ui="cOrd">${opt('', 'Theo file nhà trường', ui.cOrd || '')}${opt('name', 'Theo tên môn', ui.cOrd || '')}</select></span><button data-act="addCourse">+ Thêm môn</button></div>
+   <div class="tw ctw"><table class="t ct"><colgroup>${[5, 18, 8, 8, 11, 8, 12, 12, 18].map(x => `<col style="width:${x}%">`).join('')}</colgroup><thead><tr><th>Nhóm chuyên môn/Bộ môn</th><th>Môn</th><th>Loại</th><th>GV mỗi buổi</th><th>Chia GV</th><th>Ngày học</th><th>Giờ học</th><th>Phòng học</th><th>Lớp · nhóm · buổi/tuần</th></tr></thead><tbody>
    ${keys.map(k => { const c = S.courses[k], arr = cr.get(k), [d, h, r] = desc(arr), au = C.autoSplit(S, c); const cls = C.uniq(arr.map(s => C.clsLabel(s, S))).slice(0, 6).join('; ');
     return `<tr class="${c.depts.length ? '' : 'dim'}"><td><select data-cdsel="${esc(k)}" aria-label="Bộ môn của ${esc(c.name)}">${opt('', '— Chưa gán —', c.depts[0] || '')}${S.depts.map(x => opt(x, x, c.depts[0] || '')).join('')}</select></td>
-     <td><input type="text" data-cname="${esc(k)}" value="${esc(c.name)}" style="min-width:200px"></td>
+     <td><input type="text" data-cname="${esc(k)}" value="${esc(c.name)}"></td>
      <td><select data-ctype="${esc(k)}">${C.TYPES.map(([a, b]) => opt(a, b, c.type)).join('')}</select></td>
-     <td><input type="number" min="1" max="20" data-cngv="${esc(k)}" value="${esc(c.nGV)}" style="width:60px"></td>
+     <td><input type="number" min="1" max="20" data-cngv="${esc(k)}" value="${esc(c.nGV)}"></td>
      <td><select data-csplit="${esc(k)}">${opt('auto', 'Tự chọn: ' + C.SPLIT_NAME[au], c.split)}${['tuan', 'cung', 'nhom'].map(x => opt(x, C.SPLIT_NAME[x], c.split)).join('')}</select></td>
      <td>${esc(d)}</td><td>${esc(h)}</td><td>${esc(r)}</td><td>${esc(cls)}${arr.length > 6 ? '…' : ''} · ${arr.length}</td></tr>`; }).join('')}
    </tbody></table></div>
@@ -408,44 +441,65 @@ function saveAddCourse() {
 }
 
 /* ================= 4 · Giảng viên ================= */
+const DEPT_COL = [['#DCE6FA', '#2457C5'], ['#FBE3D2', '#D9692A'], ['#DDF2E4', '#1E7A44'], ['#F1E2F7', '#8A3FA0'], ['#FFF1C7', '#9A6B00'], ['#DFF1F3', '#0B5D63'], ['#F7DEDF', '#B4232F'], ['#E8E8E3', '#55585E']];
+function deptCol(d) { const i = S.depts.indexOf(d); return i < 0 ? ['#EFEFEC', '#8A8F96'] : DEPT_COL[i % DEPT_COL.length]; }
+function gvFilterOk(t) { const f = ui.gvf || '*'; return f === '*' ? true : f === '_none' ? !t.depts.length : t.depts.includes(f); }
+function courseFilterOk(c) { const f = ui.gvf || '*'; return f === '*' ? c.depts.length > 0 : f === '_none' ? !c.depts.length : c.depts.includes(f); }
+function ttype(t) { return t.ta ? 'ta' : t.ext ? 'tg' : ''; }
 function renderGV() {
   const ts = S.teachers, spn = C.low(S.special.name);
-  const dcs = Object.keys(S.courses).filter(k => ui.dept === '*' ? S.courses[k].depts.length : S.courses[k].depts.includes(ui.dept)).sort((a, b) => S.courses[a].name.localeCompare(S.courses[b].name, 'vi'));
-  const shownT = ui.dept === '*' ? ts : ts.filter(t => !t.depts.length || t.depts.includes(ui.dept));
-  const nExt = ts.filter(t => t.ext).length;
+  const deptOrder = c => { const d = c.depts[0]; const i = d ? S.depts.indexOf(d) : -1; return i < 0 ? 999 : i; };
+  const dcs = Object.keys(S.courses).filter(k => courseFilterOk(S.courses[k]) && (courseRows().has(k) || S.sessions.some(s => s.ck === k))).sort((a, b) => deptOrder(S.courses[a]) - deptOrder(S.courses[b]) || S.courses[a].name.localeCompare(S.courses[b].name, 'vi'));
+  const shownT = ts.filter(gvFilterOk);
+  const nExt = ts.filter(t => t.ext).length, nTA = ts.filter(t => t.ta).length;
   const sel = (t, f, o, extra = '') => `<select data-tf="${t.id}|${f}" ${extra}>${o.map(([v, l]) => opt(v, l, t[f])).join('')}</select>`;
   const chk = (t, f) => `<input type="checkbox" data-tf="${t.id}|${f}" ${t[f] ? 'checked' : ''}>`;
+  const f = ui.gvf || '*';
+  const filt = `<select data-ui="gvf" class="flt" aria-label="Lọc theo bộ môn">${opt('*', 'Tất cả', f)}${S.depts.map(d => opt(d, d, f)).join('')}${opt('_none', 'Chưa gán', f)}</select>`;
+  const cols = [3, 12, 7, 7, 9, 10, 7, 6, 6, 6, 5, 6, 6, 7, 5, 4];
   return `<p class="kick">Bước 4</p><h1 class="pg">Danh mục giảng viên</h1>
-  <p class="lead">${ts.length} giảng viên (${ts.length - nExt} cơ hữu, ${nExt} thỉnh giảng) thuộc ${C.uniq(ts.flatMap(t => t.depts)).length} bộ môn. Sửa trực tiếp trong bảng; danh mục lưu trong file hồ sơ của trường.</p>
-  <div class="toolbar"><span class="grp"><span class="lab">Bộ môn</span><select data-ui="dept">${deptOpts(ui.dept)}</select></span>
-   <label class="btn">Nhập danh sách từ Excel<input type="file" id="fGV" accept=".xlsx,.xls,.csv" hidden></label><button data-act="addGV">+ Thêm giảng viên</button><button class="pri" data-go="assign">Sang bước 5: Phân công</button></div>
-  <div class="tw"><table class="t"><thead><tr><th class="n">STT</th><th>Họ và tên</th><th>Học vị</th><th>Tên gọi trong TKB</th><th>Nhóm chuyên môn/Bộ môn</th><th>Cơ hữu / Thỉnh giảng</th><th>Dạy ${esc(spn)}${qk('special')}</th><th class="c">Được chủ trì ${esc(spn)}${qk('chair')}</th><th class="c">Chỉ dạy đồ án${qk('onlyDA')}</th><th class="c">Chỉ dạy môn của bộ môn${qk('ownDept')}</th><th class="c">Cân tải${qk('bal')}</th><th>Điều chỉnh tải</th><th>Tải mục tiêu (tiết)</th><th>Không dạy ca</th><th class="n">Tải hiện tại (tiết)</th><th></th></tr></thead><tbody>
-  ${shownT.map((t, i) => `<tr><td class="n">${i + 1}</td>
-   <td><input type="text" data-tf="${t.id}|full" value="${esc(t.full)}" placeholder="Họ và tên" style="min-width:170px"></td>
+  <p class="lead">${ts.length} giảng viên (${ts.length - nExt - nTA} cơ hữu, ${nExt} thỉnh giảng${nTA ? ', ' + nTA + ' trợ giảng' : ''}) thuộc ${C.uniq(ts.flatMap(t => t.depts)).length} bộ môn. Sửa trực tiếp trong bảng; danh mục lưu trong file hồ sơ của trường.</p>
+  <div class="toolbar"><label class="btn">Nhập danh sách từ Excel<input type="file" id="fGV" accept=".xlsx,.xls,.csv" hidden></label><button data-act="addGV">+ Thêm giảng viên</button><button class="pri" data-go="assign">Sang bước 5: Phân công</button></div>
+  <div class="tw gvw"><table class="t gvt"><colgroup>${cols.map(w => `<col style="width:${w}%">`).join('')}</colgroup><thead><tr><th class="n">STT</th><th>Họ và tên</th><th>Học vị</th><th>Tên gọi trong TKB</th><th>Nhóm chuyên môn/Bộ môn${filt}</th><th>Cơ hữu / Thỉnh giảng</th><th>Dạy ${esc(spn)}${qk('special')}</th><th class="c">Được chủ trì ${esc(spn)}${qk('chair')}</th><th class="c">Chỉ dạy đồ án${qk('onlyDA')}</th><th class="c">Chỉ dạy môn của bộ môn${qk('ownDept')}</th><th class="c">Cân tải${qk('bal')}</th><th>Điều chỉnh tải</th><th>Tải mục tiêu (tiết)</th><th>Không dạy ca</th><th class="n">Tải hiện tại</th><th></th></tr></thead><tbody>
+  ${shownT.map((t, i) => `<tr data-row="${t.id}"><td class="n">${i + 1}</td>
+   <td><input type="text" data-tf="${t.id}|full" value="${esc(t.full)}" placeholder="Họ và tên"></td>
    <td>${sel(t, 'deg', C.DEGREES.map(x => [x, x || '—']))}</td>
-   <td><input type="text" data-tf="${t.id}|name" value="${esc(t.name)}" style="width:100px"></td>
+   <td><input type="text" data-tf="${t.id}|name" value="${esc(t.name)}"></td>
    <td><select data-tdsel="${t.id}">${opt('', '— Chưa gán —', t.depts[0] || '')}${S.depts.map(d => opt(d, d, t.depts[0] || '')).join('')}</select></td>
-   <td>${sel(t, 'ext', [['', 'Cơ hữu'], ['1', 'Thỉnh giảng']])}${t.ext ? `<input type="text" data-tf="${t.id}|org" value="${esc(t.org)}" placeholder="Đơn vị công tác" style="margin-top:4px;width:150px">` : ''}</td>
+   <td><select data-ttype="${t.id}">${opt('', 'Cơ hữu', ttype(t))}${opt('tg', 'Thỉnh giảng', ttype(t))}${opt('ta', 'Trợ giảng / thực tập', ttype(t))}</select>${t.ext ? `<input type="text" data-tf="${t.id}|org" value="${esc(t.org)}" placeholder="Đơn vị công tác" style="margin-top:4px">` : ''}</td>
    <td>${sel(t, 'special', [['uu', 'Ưu tiên'], ['duoc', 'Được'], ['khong', 'Không']], `class="pm ${t.special === 'khong' ? 'cam' : t.special === 'uu' ? 'uu' : ''}"`)}</td>
    <td class="c">${chk(t, 'chair')}</td><td class="c">${chk(t, 'onlyDA')}</td><td class="c">${chk(t, 'ownDept')}</td><td class="c">${chk(t, 'bal')}</td>
    <td>${sel(t, 'adj', [['giam', 'Giảm'], ['giu', 'Giữ'], ['tang', 'Tăng']])}</td>
-   <td><input type="number" min="0" data-tf="${t.id}|target" value="${esc(t.target)}" placeholder="${TG.has(t.id) ? Math.round(TG.get(t.id)) : 'tự tính'}" style="width:80px"></td>
-   <td class="nowrap">${S.shifts.map((x, k) => `<label><input type="checkbox" data-tns="${t.id}|${k}" ${(t.noShift || []).includes(k) ? 'checked' : ''}> ${esc(x.name)}</label>`).join(' ')}</td>
-   <td class="n">${n1(A.load.get(t.id) || 0)}</td>
-   <td><button class="sm danger" data-act="delGV" data-id="${t.id}">Xoá</button></td></tr>`).join('') || `<tr><td colspan="16" class="hint">Chưa có giảng viên. Bấm “+ Thêm giảng viên” hoặc nhập danh sách từ Excel (cột Họ và tên, Học vị, Tên gọi, Bộ môn).</td></tr>`}
+   <td><input type="number" min="0" data-tf="${t.id}|target" value="${esc(t.target)}" placeholder="${TG.has(t.id) ? Math.round(TG.get(t.id)) : 'tự tính'}"></td>
+   <td class="nsh">${S.shifts.map((x, k) => `<label><input type="checkbox" data-tns="${t.id}|${k}" ${(t.noShift || []).includes(k) ? 'checked' : ''}> ${esc(x.name)}</label>`).join('')}</td>
+   <td class="n">${n1(A.load.get(t.id) || 0)}${(A.taLoad && A.taLoad.get(t.id)) ? `<br><small class="muted" title="Giờ trợ giảng">TG ${n1(A.taLoad.get(t.id))}</small>` : ''}</td>
+   <td><button class="sm danger" data-act="delGV" data-id="${t.id}" title="Xoá ${esc(C.tName(t))}">Xoá</button></td></tr>`).join('') || `<tr><td colspan="16" class="hint">${ts.length ? 'Không có giảng viên nào thuộc bộ lọc này.' : 'Chưa có giảng viên. Bấm “+ Thêm giảng viên” hoặc nhập danh sách từ Excel (cột Họ và tên, Học vị, Tên gọi, Bộ môn).'}</td></tr>`}
   </tbody></table></div>
-  <p class="hint">“${esc(S.special.name)}” là nhóm lớp mỗi trường tự đặt tên (Ví dụ ở HUCE là lớp KDE), đánh dấu ở bước 2. “Không dạy ca” lấy theo các ca khai báo ở Hồ sơ trường và chỉ áp dụng cho môn lý thuyết học trực tiếp.</p>
+  <p class="hint">“${esc(S.special.name)}” là nhóm lớp mỗi trường tự đặt tên (Ví dụ ở HUCE là lớp KDE), đánh dấu ở bước 2. “Không dạy ca” lấy theo các ca khai báo ở Hồ sơ trường và chỉ áp dụng cho môn lý thuyết học trực tiếp. Ô lọc bộ môn áp dụng cho cả bảng này và bảng Môn được dạy.</p>
   <div style="margin-top:14px">
   <section class="card"><h2>Môn được dạy</h2>
-   <p class="hint" style="margin-top:0">Được, Ưu tiên hoặc Không, cho từng giảng viên và từng môn${ui.dept === '*' ? '' : ' của ' + esc(ui.dept)}; với môn đồ án có thêm “Ưu tiên chủ trì”. Cột “Chọn nhanh” điền cả hàng một lần; nút “Chọn nhanh” dưới tên môn chọn những ai dạy môn đó. Sửa tay một ô thì hàng đó về “Tuỳ chỉnh”.</p>
+   <p class="hint" style="margin-top:0">Được, Ưu tiên hoặc Không, cho từng giảng viên và từng môn${f === '*' ? '' : f === '_none' ? ' chưa gán bộ môn' : ' của ' + esc(f)}; với môn đồ án có thêm “Ưu tiên chủ trì”. Cột “Chọn nhanh” điền cả hàng một lần; nút “Chọn nhanh” dưới tên môn chọn những ai dạy môn đó. Sửa tay một ô thì hàng đó về “Tuỳ chỉnh”. Môn cùng bộ môn đứng cạnh nhau và cùng màu.</p>
    ${dcs.length && shownT.length ? `<div class="bar"><span class="lab">Áp dụng cho cả bảng:</span><button class="sm" data-act="qAll" data-qm="own">Mỗi GV chỉ dạy môn của bộ môn mình</button><button class="sm" data-act="qAll" data-qm="all">Mọi GV được dạy mọi môn</button><button class="sm" data-act="copyPrev">Chép từ học kỳ trước</button></div>
-   <div class="tw" style="max-height:72vh"><table class="t mx"><thead><tr><th>Giảng viên</th><th>Chọn nhanh</th>${dcs.map(k => `<th class="c" title="${esc(S.courses[k].name)}">${esc(abbr(S.courses[k].name))}<small>${esc(S.courses[k].depts.join(', ') || 'Chưa gán')}</small><button class="sm qk" data-act="pickT" data-ck="${esc(k)}" title="Chọn những ai dạy môn này">Chọn nhanh</button></th>`).join('')}</tr></thead><tbody>
-   ${shownT.map(t => { const cur = rowMode(t); return `<tr><th>${esc(C.tName(t))}</th><td><select data-quick="${t.id}" aria-label="Chọn nhanh cho ${esc(C.tName(t))}">${opt('', 'Tuỳ chỉnh', cur)}${QUICK.map(([m, l]) => opt(m, l, cur)).join('')}${opt('pick', 'Chọn môn được dạy…', cur)}</select></td>${dcs.map(k => { const v = C.permOf(S, t.id, k); return `<td><select class="pm ${v === 'cam' ? 'cam' : v === 'uu' || v === 'chu' ? 'uu' : ''}" data-perm="${t.id}|${esc(k)}">${opt('duoc', 'Được', v)}${opt('uu', 'Ưu tiên', v)}${S.courses[k].type === 'da' ? opt('chu', 'Ưu tiên chủ trì', v) : ''}${opt('cam', 'Không', v)}</select></td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>` : '<p class="hint">Cần có giảng viên và môn đã gán bộ môn (bước 3).</p>'}
+   <div class="row" style="margin:0 0 8px">${C.uniq(dcs.map(k => S.courses[k].depts[0] || '')).map(d => { const [bg, bd] = deptCol(d); return `<span class="chip" style="background:${bg};border-color:${bd}">${esc(d || 'Chưa gán bộ môn')}</span>`; }).join('')}</div>
+   <div class="tw mxw" style="max-height:72vh"><table class="t mx"><thead><tr><th class="stk">Giảng viên</th><th class="stk2">Chọn nhanh</th>${dcs.map(k => { const c = S.courses[k], [bg, bd] = deptCol(c.depts[0]); return `<th class="c mh" title="${esc(c.name)}" style="background:${bg};border-bottom:3px solid ${bd}"><span class="mn">${esc(abbr(c.name))}</span><small>${esc(c.depts.join(', ') || 'Chưa gán')} · ${esc(C.TYPE_NAME[c.type])}</small><button class="sm qk" data-act="pickT" data-ck="${esc(k)}" title="Chọn những ai dạy môn này">Chọn nhanh</button></th>`; }).join('')}</tr></thead><tbody>
+   ${shownT.map(t => { const cur = rowMode(t); return `<tr data-row="${t.id}"><th class="stk">${esc(C.tName(t))}${t.ta ? ' <small class="muted">TG</small>' : ''}</th><td class="stk2"><select data-quick="${t.id}" aria-label="Chọn nhanh cho ${esc(C.tName(t))}">${opt('', 'Tuỳ chỉnh', cur)}${QUICK.map(([m, l]) => opt(m, l, cur)).join('')}${opt('pick', 'Chọn môn được dạy…', cur)}</select></td>${dcs.map(k => { const v = C.permOf(S, t.id, k), [bg] = deptCol(S.courses[k].depts[0]); return `<td style="background:color-mix(in srgb,${bg} 45%,transparent)"><select class="pm ${v === 'cam' ? 'cam' : v === 'uu' || v === 'chu' ? 'uu' : ''}" data-perm="${t.id}|${esc(k)}">${opt('duoc', 'Được', v)}${opt('uu', 'Ưu tiên', v)}${S.courses[k].type === 'da' ? opt('chu', 'Ưu tiên chủ trì', v) : ''}${opt('cam', 'Không', v)}</select></td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>` : `<p class="hint">${shownT.length ? 'Chưa có môn nào thuộc bộ lọc này (gán bộ môn cho môn ở bước 3).' : 'Cần có giảng viên và môn đã gán bộ môn (bước 3).'}</p>`}
   </section>
+  ${taSection()}
   <section class="card"><h2>Không dạy chung một lớp đồ án</h2>
    ${S.pairs.map(([a, b], i) => `<div class="row" style="margin-bottom:6px">${pairSel(i, 0, a)} và ${pairSel(i, 1, b)}<button class="sm danger" data-act="delPair" data-i="${i}">Xoá</button></div>`).join('') || '<p class="hint">Chưa có cặp nào.</p>'}
    <button class="sm" data-act="addPair" ${ts.length < 2 ? 'disabled' : ''}>+ Thêm cặp</button>
   </section></div>`;
+}
+/* Trợ giảng: mỗi dòng là một GV chính, một trợ giảng và một môn cụ thể */
+function taSection() {
+  const ts = TS(), ks = Object.keys(S.courses).filter(k => S.sessions.some(s => s.ck === k)).sort((a, b) => S.courses[a].name.localeCompare(S.courses[b].name, 'vi'));
+  const tsel = (i, f, v) => `<select data-ta="${i}|${f}">${opt('', '— chọn —', v || '')}${ts.map(t => opt(t.id, C.tName(t) + (t.ta ? ' (TG)' : ''), v || '')).join('')}</select>`;
+  const csel = (i, v) => `<select data-ta="${i}|ck">${opt('', '— chọn môn —', v || '')}${ks.map(k => opt(k, S.courses[k].name, v || '')).join('')}</select>`;
+  return `<section class="card"><h2>Trợ giảng <span class="hint">GV chính kèm trợ giảng hoặc GV thực tập, theo từng môn</span></h2>
+   <p class="hint" style="margin-top:0">Khi GV chính được xếp vào một buổi của môn đó, trợ giảng tự đi theo. Trợ giảng không tính vào số GV cần của buổi, nhưng vẫn được kiểm tra trùng giờ và số tiết trong ngày. Giờ trợ giảng mặc định không tính vào tải; đặt tỉ lệ nếu trường có tính. Một cặp dạy nhiều môn thì thêm nhiều dòng.</p>
+   ${S.tas.length ? `<div class="tw"><table class="t"><thead><tr><th>GV chính</th><th>Trợ giảng</th><th>Môn</th><th class="n">Tính giờ cho trợ giảng</th><th class="n">Số buổi</th><th></th></tr></thead><tbody>${S.tas.map((p, i) => { const n = S.sessions.filter(s => s.ck === p.ck && (S.asg[s.id] || []).some(a => a.t === p.main)).length; const bad = p.main && p.main === p.ta; return `<tr data-row="ta${i}"><td>${tsel(i, 'main', p.main)}</td><td>${tsel(i, 'ta', p.ta)}${bad ? ' <span class="red">trùng GV chính</span>' : ''}</td><td>${csel(i, p.ck)}</td><td class="n"><select data-ta="${i}|rate">${[['0', 'Không tính'], ['25', '25%'], ['50', '50%'], ['100', '100%']].map(([v, l]) => opt(v, l, String(Math.round((+p.rate || 0) * 100)))).join('')}</select></td><td class="n">${n}</td><td><button class="sm danger" data-act="delTA" data-i="${i}">Xoá</button></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="hint">Chưa có cặp trợ giảng nào.</p>'}
+   <button class="sm" data-act="addTA" title="Thêm cặp trợ giảng" ${ts.length < 2 || !ks.length ? 'disabled' : ''}>+ Thêm cặp trợ giảng</button>
+  </section>`;
 }
 const QK_LABEL = { special: () => 'Dạy ' + C.low(S.special.name), chair: () => 'Được chủ trì ' + C.low(S.special.name), onlyDA: () => 'Chỉ dạy đồ án', ownDept: () => 'Chỉ dạy môn của bộ môn mình', bal: () => 'Cân tải' };
 function qk(f) { return `<br><button class="sm qk" data-act="attrPick" data-f="${f}" title="Chọn nhanh các GV áp dụng">Chọn nhanh</button>`; }
@@ -537,7 +591,7 @@ function copyFromProfile(P) {
   if (useExp) {
     const pt = new Map((P.teachers || []).map(t => [t.id, C.fold(t.full || t.name)])), exp = {};
     for (const s of P.sessions || []) { const l = (P.asg || {})[s.id]; if (!l || !l.length || s.excluded) continue; const k = C.expKey(P, s); exp[k] = C.uniq([...(exp[k] || []), ...l.map(a => pt.get(a.t)).filter(Boolean)]); }
-    S.exp = exp; S.expFrom = (P.info && (P.info.term + ' ' + P.info.year).trim()) || 'học kỳ trước';
+    S.exp = exp; S.expFrom = (P.info && C.termLabel(P.info)) || 'học kỳ trước';
     ne = C.deptSess(S, '*').filter(s => exp[C.expKey(S, s)]).length;
   }
   closeModal(); persist(); render();
@@ -625,7 +679,7 @@ function renderAssign() {
     <label class="hint"><input type="checkbox" data-ui="prob" ${ui.prob ? 'checked' : ''}> Chỉ buổi có vấn đề</label>
     ${ui.selT ? `<label class="hint"><input type="checkbox" data-ui="mine" ${ui.mine ? 'checked' : ''}> Chỉ buổi của ${esc(C.tName(S.teachers.find(t => t.id === ui.selT)))}</label>` : ''}</div>
    ${selPanel(ws)}
-   ${hol.length ? `<div class="banner"><b>Buổi rơi vào ngày nghỉ lễ:</b> <span>${holSummary(hol)}. Các buổi này không tính giờ.</span></div>` : ''}
+   ${hol.length ? `<div class="banner"><b>Buổi rơi vào ngày nghỉ lễ:</b> <span>${holSummary(hol)} · ${hol.length} buổi. Các buổi này không tính trùng giờ, không tính tải.</span></div>` : ''}
    <div class="issbar">${issueBar()}</div>
    ${body}
   </section>
@@ -641,7 +695,7 @@ function palHTML() {
     return `<div class="tc ${t.ext ? 'g' : ''} ${ui.selT === t.id ? 'sel' : ''} ${nv ? 'tv' : ''}" draggable="true" tabindex="0" data-tc="${t.id}" style="--h:${hueOf(t.id)}" title="Kéo vào buổi học để xếp. Bấm để xem lịch riêng.">
      <span class="nm">${esc(C.tName(t))}</span><span class="ld">${nv ? `<b class="vb" title="${nv} vi phạm">${nv}</b> ` : ''}${n1(L)} tiết</span>
      <span class="bar"><i style="width:${(L / mx * 100).toFixed(1)}%"></i>${g ? `<b style="left:${(g / mx * 100).toFixed(1)}%"></b>` : ''}</span>
-     <span class="sub">${esc(t.deg ? t.deg + ' ' : '')}${esc(t.full || '')}${t.ext ? ' · thỉnh giảng' : g ? ' · mục tiêu ~' + Math.round(g) : ''}${t.depts.length && S.depts.length > 1 ? ' · ' + esc(t.depts.join(', ')) : ''}${S.cal.blocks.length > 1 ? ' · ' + blk(t) : ''}</span></div>`; }).join('') || '<p class="hint">Chưa có giảng viên. Thêm ở bước 4.</p>'}</div>
+     <span class="sub">${esc(t.deg ? t.deg + ' ' : '')}${esc(t.full || '')}${t.depts.length ? ' · ' + esc(t.depts.join(', ')) : ''}${t.ext ? ' · thỉnh giảng' : t.ta ? ' · trợ giảng' : g ? ' · mục tiêu ~' + Math.round(g) : ''}${S.cal.blocks.length > 1 ? ' · ' + blk(t) : ''}</span></div>`; }).join('') || '<p class="hint">Chưa có giảng viên. Thêm ở bước 4.</p>'}</div>
    <div class="bin pbin" data-bin="1">🗑 Thả vào đây để gỡ</div>`;
 }
 function issPanel() {
@@ -671,7 +725,7 @@ function slotsHTML(s) {
   for (const u of units) {
     const mine = list.map((a, i) => [a, i]).filter(([a]) => u === '*' || a.group === u || (!a.group && units.length > 1 && u === units[0]));
     if (units.length > 1) h += `<span class="gl">${esc(u.replace(/^.*\s/, 'N'))}:</span>`;
-    h += mine.map(([a, i]) => chip(a, i)).join('');
+    h += mine.map(([a, i]) => chip(a, i) + C.tasOf(S, a.t, s.ck).map(p => tm.get(p.ta)).filter(Boolean).map(x => `<span class="tgchip" title="Trợ giảng đi theo ${esc(C.tName(tm.get(a.t)))}">+ TG ${esc(C.tName(x))}</span>`).join('')).join('');
     for (let k = mine.length; k < need; k++) h += `<button class="emp" data-sug="${esc(s.id)}" data-unit="${esc(u)}" ${lk ? 'disabled' : ''}>+ chọn GV</button>`;
     if (ui.selT && !lk && !list.some(a => a.t === ui.selT) && mine.length < need) { const f = C.fitOf(S, A, S.teachers.find(t => t.id === ui.selT), s); h += `<button class="qa ${f.l}" data-qa="${esc(s.id)}" data-unit="${esc(u)}" title="${esc([...f.why, ...f.why2].join('; ') || 'Rảnh, hợp lệ')}">+ ${esc(C.tName(S.teachers.find(t => t.id === ui.selT)))}</button>`; }
   }
@@ -714,9 +768,9 @@ function card(s, wk) {
   const c = C.courseOf(S, s), hols = C.datesOf(S, s, wk).filter(d => d.hol);
   const st = missOf(s) ? 'miss' : A.iss.some(q => q.l === 'bad' && (q.s === s.id || (q.ss || []).includes(s.id))) ? 'bad' : '';
   const mine = ui.selT && (S.asg[s.id] || []).some(a => a.t === ui.selT);
-  return `<div class="card ${st} ${mine ? 'mine' : ''} ${S.lock[s.id] ? 'lk' : ''} ${C.inDept(S, s, ui.dept) ? '' : 'other'} ${ui.flash === s.id ? 'flash' : ''}" data-s="${esc(s.id)}" style="--cw:${ccolOf(s.ck)}">
+  return `<div class="scard ${st} ${mine ? 'mine' : ''} ${S.lock[s.id] ? 'lk' : ''} ${C.inDept(S, s, ui.dept) ? '' : 'other'} ${ui.flash === s.id ? 'flash' : ''}" data-s="${esc(s.id)}" style="--cw:${ccolOf(s.ck)}">
    <div class="ct"><b class="cnm">${esc(c.name)}</b>${toolsHTML(s)}</div>
-   <div class="cls">${esc(C.clsLabel(s, S))} · ${esc(s.room)}${C.sessSpecial(S, s) ? ' · ' + esc(S.special.name) : ''}</div>
+   <div class="cls">${esc(C.clsLabel(s, S))} · ${s.self ? 'GV tự xếp lịch' : esc(shName(s.shift))} · ${esc(s.room)}${C.sessSpecial(S, s) ? ' · ' + esc(S.special.name) : ''} · cần ${C.needOf(S, s)} GV${C.unitsOf(S, s).length > 1 ? '/nhóm' : ''}</div>
    <div class="note">${esc(C.TYPE_NAME[c.type])} · tuần ${esc(C.fmtWeeks(C.activeWeeks(S, s, wk || curWeeks())))}${s.only ? ' · chỉ ' + s.only.map(C.dm).join(', ') : s.from ? ' · từ ' + C.dm(s.from) : ''}${hols.length ? ' · <span class="amber">lễ ' + hols.map(h => C.dm(h.date)).join(', ') + '</span>' : ''}</div>
    <div class="slots">${slotsHTML(s)}</div></div>`;
 }
@@ -752,12 +806,14 @@ function issueBar() {
 function gvTags(s, w) {
   const list = S.asg[s.id] || [], tm = TM();
   const cov = w == null ? list : list.filter(a => !a.weeks || !a.weeks.length || a.weeks.includes(w));
-  return cov.map(a => `<span class="gvtag ${a.weeks && a.weeks.length && a.weeks.length < (s.weeks || []).length ? 'w2' : ''}">${a.group ? esc(a.group.replace(/^.*\s/, 'N')) + ': ' : ''}${esc(C.tName(tm.get(a.t)))}${a.weeks && a.weeks.length && a.weeks.length < (s.weeks || []).length ? ' · t' + C.fmtWeeks(a.weeks) : ''}${a.role === 'chu' ? ' · chủ trì' : ''}</span>`).join('');
+  return cov.map(a => `<span class="gvtag ${a.weeks && a.weeks.length && a.weeks.length < (s.weeks || []).length ? 'w2' : ''}">${a.group ? esc(a.group.replace(/^.*\s/, 'N')) + ': ' : ''}${esc(C.tName(tm.get(a.t)))}${C.tasOf(S, a.t, s.ck).map(p => tm.get(p.ta)).filter(Boolean).map(x => ' (TG: ' + esc(C.tName(x)) + ')').join('')}${a.weeks && a.weeks.length && a.weeks.length < (s.weeks || []).length ? ' · t' + C.fmtWeeks(a.weeks) : ''}${a.role === 'chu' ? ' · chủ trì' : ''}</span>`).join('');
 }
+let TKB_FOR = '';
+function taFor(s) { if (!TKB_FOR) return ''; const tm = TM(); const m = (S.asg[s.id] || []).find(a => a.t !== TKB_FOR && C.tasOf(S, a.t, s.ck).some(p => p.ta === TKB_FOR)); return m ? `<small class="tgnote">Trợ giảng cho ${esc(C.tName(tm.get(m.t)))}</small>` : ''; }
 function tkbGrid(list, ws, wk, title) {
   const days = S.cal.days, w = wk ? wk[0] : null;
   return `<div class="tw"><table class="tk"><thead><tr><th class="ca">${esc(title || '')}</th>${days.map(d => { const dt = w ? weekDate(w, d) : ''; const h = dt && C.holidayOf(S, dt); return `<th>${C.thuName(d)}${dt ? '<br><small>' + C.dm(dt) + (h ? ' · Lễ' : '') + '</small>' : ''}</th>`; }).join('')}</tr></thead><tbody>
-   ${S.shifts.map((x, i) => `<tr><th class="ca">${esc(x.name)}<br><small class="muted">${C.fmtTime(x.start)}–${C.fmtTime(x.end)}</small></th>${days.map(d => { const dt = w ? weekDate(w, d) : ''; const h = dt && C.holidayOf(S, dt); const cs = list.filter(s => !s.self && s.day === d && s.shift === i && C.activeWeeks(S, s, wk || ws).length); return `<td class="${h ? 'hol' : ''}">${cs.map(s => { const c = C.courseOf(S, s); return `<div class="ev t-${c.type}" data-go-s="${esc(s.id)}"><b>${esc(c.name)}</b><small>${esc(C.clsLabel(s, S))} · ${esc(s.room)}${w ? '' : ' · tuần ' + C.fmtWeeks(C.activeWeeks(S, s, ws))}</small>${gvTags(s, w)}</div>`; }).join('')}</td>`; }).join('')}</tr>`).join('')}
+   ${S.shifts.map((x, i) => `<tr><th class="ca">${esc(x.name)}<br><small class="muted">${C.fmtTime(x.start)}–${C.fmtTime(x.end)}</small></th>${days.map(d => { const dt = w ? weekDate(w, d) : ''; const h = dt && C.holidayOf(S, dt); const cs = list.filter(s => !s.self && s.day === d && s.shift === i && C.activeWeeks(S, s, wk || ws).length); return `<td class="${h ? 'hol' : ''}">${cs.map(s => { const c = C.courseOf(S, s); return `<div class="ev t-${c.type}" data-go-s="${esc(s.id)}"><b>${esc(c.name)}</b><small>${esc(C.clsLabel(s, S))} · ${esc(s.room)}${w ? '' : ' · tuần ' + C.fmtWeeks(C.activeWeeks(S, s, ws))}</small>${taFor(s)}${gvTags(s, w)}</div>`; }).join('')}</td>`; }).join('')}</tr>`).join('')}
   </tbody></table></div>`;
 }
 function viewCls(ws, wk) {
@@ -935,7 +991,8 @@ function renderLoad() {
   const cmp = ui.cmpSel.filter(n => S.plans[n]);
   const cmpLoads = cmp.map(n => loadsOfPlan(n));
   const tkbWk = ui.tkbWeek === 'all' ? null : [+ui.tkbWeek];
-  const tlist = tSel ? S.sessions.filter(s => (S.asg[s.id] || []).some(a => a.t === tSel.id && (!tkbWk || !a.weeks || !a.weeks.length || a.weeks.includes(tkbWk[0])))) : [];
+  const tlist = tSel ? S.sessions.filter(s => (S.asg[s.id] || []).some(a => (a.t === tSel.id || C.tasOf(S, a.t, s.ck).some(p => p.ta === tSel.id)) && (!tkbWk || !a.weeks || !a.weeks.length || a.weeks.includes(tkbWk[0])))) : [];
+  TKB_FOR = tSel ? tSel.id : '';
   return `<p class="kick">Tải giờ, kiểm tra và xuất</p><h1 class="pg">Tải giờ · ${esc(deptLabel())}</h1>
   <div class="toolbar"><span class="grp"><span class="lab">Bộ môn</span><select data-ui="dept">${deptOpts(ui.dept)}</select></span><span class="grp"><span class="lab">Phạm vi</span><select data-ui="block">${blockOpts(ui.block)}</select></span>${S.curPlan ? `<span class="badge">Đang xem ${esc(S.curPlan)}</span>` : ''}</div>
   <div class="stats">
@@ -946,9 +1003,10 @@ function renderLoad() {
   </div>
   ${A.iss.length ? `<section class="card"><h2>Kiểm tra</h2><ul class="iss" style="max-height:260px;overflow:auto">${A.iss.slice(0, 300).map(i => `<li class="${i.l}" ${i.s ? `data-selgo="${esc(i.s)}"` : ''}>${esc(i.msg)}</li>`).join('')}</ul></section>` : ''}
   <div class="grid2">
-  <section class="card"><h2>Tải từng giảng viên</h2>
-   <div class="tw"><table class="t"><thead><tr><th>Giảng viên</th><th class="n">Buổi</th><th class="n">Tiết</th>${S.conv.on ? '<th class="n">Giờ quy đổi</th>' : ''}<th class="n">Mục tiêu</th><th class="n">Chênh</th></tr></thead><tbody>
-   ${ts.map(t => { const L = A.load.get(t.id) || 0, g = tg.get(t.id); return `<tr class="${ui.tkbGv === t.id ? 'sel' : ''}"><td><a href="#" data-tkbgv="${t.id}">${esc(C.tFull(t))}</a>${t.ext ? ' <span class="hint">thỉnh giảng</span>' : ''}</td><td class="n">${A.nSess.get(t.id) || 0}</td><td class="n">${n1(L)}</td>${S.conv.on ? `<td class="n">${n1(A.conv.get(t.id) || 0)}</td>` : ''}<td class="n">${g != null ? n1(g) : '—'}</td><td class="n ${g != null && L - g < -4 ? 'red' : ''}">${g != null ? (L - g > 0 ? '+' : '') + n1(L - g) : ''}</td></tr>`; }).join('')}
+  ${!Object.values(S.asg).some(l => l && l.length) ? `<section class="card empty"><h2>Tải từng giảng viên</h2><p>Chưa có buổi nào được phân công. Sang bước 5 để xếp GV.</p><button class="pri" data-go="assign">Sang bước 5: Phân công</button></section>` : ''}
+  <section class="card" ${!Object.values(S.asg).some(l => l && l.length) ? 'hidden' : ''}><h2>Tải từng giảng viên</h2>
+   <div class="tw"><table class="t"><thead><tr><th>Giảng viên</th><th class="n">Buổi</th><th class="n">Tiết</th>${S.conv.on ? '<th class="n">Giờ quy đổi</th>' : ''}${S.tas.length ? '<th class="n">Giờ trợ giảng</th>' : ''}<th class="n">Mục tiêu</th><th class="n">Chênh</th></tr></thead><tbody>
+   ${ts.map(t => { const L = A.load.get(t.id) || 0, g = tg.get(t.id); return `<tr class="${ui.tkbGv === t.id ? 'sel' : ''}"><td><a href="#" data-tkbgv="${t.id}">${esc(C.tFull(t))}</a>${t.ext ? ' <span class="hint">thỉnh giảng</span>' : t.ta ? ' <span class="hint">trợ giảng</span>' : ''}</td><td class="n">${A.nSess.get(t.id) || 0}</td><td class="n">${n1(L)}</td>${S.conv.on ? `<td class="n">${n1(A.conv.get(t.id) || 0)}</td>` : ''}${S.tas.length ? `<td class="n">${A.taLoad.get(t.id) ? n1(A.taLoad.get(t.id)) : ''}</td>` : ''}<td class="n">${g != null ? n1(g) : '—'}</td><td class="n ${g != null && L - g < -4 ? 'red' : ''}">${g != null ? (L - g > 0 ? '+' : '') + n1(L - g) : ''}</td></tr>`; }).join('')}
    </tbody></table></div><p class="hint">${S.conv.on ? 'Giờ quy đổi theo hệ số ở Hồ sơ trường.' : 'Chưa bật quy đổi giờ (Hồ sơ trường).'} Bấm tên GV để xem thời khoá biểu của người đó ở dưới.</p></section>
   <section class="card"><h2>Biểu đồ tải giờ <span class="seg">${[['type', 'Theo loại môn'], ['course', 'Theo môn'], ['block', 'Theo block']].map(([v, l]) => `<button class="sm ${mode === v ? 'on' : ''}" data-chart="${v}">${l}</button>`).join('')}</span></h2>
    <div class="legend">${legend.map(([c, l]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join('')}<span><i style="border:0;border-left:2px dashed var(--ink);border-radius:0"></i>Mục tiêu</span></div>
@@ -963,7 +1021,7 @@ function renderLoad() {
   <section class="card"><h2>Tải theo bộ môn</h2><div class="tw"><table class="t"><thead><tr><th>Bộ môn</th><th class="n">GV</th><th class="n">Tiết</th><th class="n">TB mỗi GV</th></tr></thead><tbody>${deptRows.map(([d, n, L, m]) => `<tr><td>${esc(d)}</td><td class="n">${n}</td><td class="n">${n1(L)}</td><td class="n">${n1(m)}</td></tr>`).join('')}</tbody></table></div>
    <h3 class="sh" style="margin-top:14px">Phương án</h3>
    <div class="row"><input type="text" id="planName" placeholder="Tên phương án"><button class="sm" data-act="savePlan">Lưu phân công hiện tại</button></div>
-   <div class="row" style="margin-top:6px">${plans.map(n => `<label class="chip ${cmp.includes(n) ? 't' : ''}"><input type="checkbox" data-cmp="${esc(n)}" ${cmp.includes(n) ? 'checked' : ''}> ${esc(n)} <button data-act="loadPlan" data-n="${esc(n)}" title="Mở phương án">Mở</button><button data-act="delPlan" data-n="${esc(n)}" title="Xoá">×</button></label>`).join('') || '<span class="hint">Mỗi lần bấm “Gợi ý tự động”, phương án được lưu tự động.</span>'}</div>
+   <div class="row" style="margin-top:6px">${plans.map(n => `<label class="chip ${cmp.includes(n) ? 't' : ''}"><input type="checkbox" data-cmp="${esc(n)}" ${cmp.includes(n) ? 'checked' : ''}> ${esc(n)} <button data-act="loadPlan" data-n="${esc(n)}" title="Mở phương án">Mở</button><button data-act="delPlan" data-n="${esc(n)}" title="Xoá">×</button></label>`).join('') || '<span class="hint">Chưa lưu phương án nào. Mỗi lần bấm “Xếp lịch tự động” sẽ lưu một phương án.</span>'}</div>
    ${cmp.length ? planDiffHTML(cmp) : ''}
    ${cmp.length ? `<div class="tw" style="margin-top:8px"><table class="t"><thead><tr><th>GV</th><th class="n">Hiện tại</th>${cmp.map(n => `<th class="n">${esc(n)}</th>`).join('')}</tr></thead><tbody>${ts.map(t => { const v = A.load.get(t.id) || 0; return `<tr><td>${esc(C.tName(t))}</td><td class="n">${n1(v)}</td>${cmpLoads.map(m => { const x = m.get(t.id) || 0; return `<td class="n ${Math.abs(x - v) > .05 ? 'amber' : ''}">${n1(x)}</td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>` : ''}
   </section></div>
@@ -1016,7 +1074,7 @@ async function download(data, name, type) {
     }
   }
   linkDownload(blob, name);
-  if (inFrame && !ns) toast('Nếu file không tải về, hãy mở bản HTML offline (XepTKB_NhieuTruong_v5.html) để xuất.', 7000);
+  if (inFrame && !ns) toast('Nếu file không tải về, hãy mở bản HTML offline (XepTKB_NhieuTruong_v6.html) để xuất.', 7000);
   return 'link';
 }
 const fileBase = () => (S.info.school || 'truong').replace(/[\\/:*?"<>|]+/g, '').trim();
@@ -1041,7 +1099,7 @@ async function exportReport() {
   const wb = new ExcelJS.Workbook(), tm = TM(), ws = curWeeks();
   const head = (sh, arr) => { const r = sh.addRow(arr); r.font = { bold: true }; r.eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE3F0F1' } }; c.border = { bottom: { style: 'thin' } }; }); };
   const s1 = wb.addWorksheet('Tải giờ');
-  s1.addRow([S.info.school + ' · ' + S.info.term + ' ' + S.info.year + ' · ' + deptLabel()]).font = { bold: true, size: 13 };
+  s1.addRow([S.info.school + ' · ' + C.termLabel(S.info) + ' · ' + deptLabel()]).font = { bold: true, size: 13 };
   head(s1, ['Giảng viên', 'Học vị', 'Bộ môn', 'Buổi', 'Tiết', 'Giờ quy đổi', 'Mục tiêu', 'Chênh']);
   for (const t of S.teachers) { const L = A.load.get(t.id) || 0, g = TG.get(t.id); s1.addRow([t.full || t.name, t.deg, t.depts.join(', '), A.nSess.get(t.id) || 0, +L.toFixed(1), +(A.conv.get(t.id) || 0).toFixed(1), g != null ? +g.toFixed(1) : '', g != null ? +(L - g).toFixed(1) : '']); }
   (s1.columns || []).forEach((c, i) => c.width = [28, 10, 18, 8, 10, 12, 10, 10][i]);
@@ -1070,7 +1128,7 @@ async function exportReport() {
     for (const [ss, v] of rows) s4.addRow([C.sessShort(S, ss), ...v]);
     (s4.columns || []).forEach((c, i) => c.width = i ? 22 : 40);
   }
-  download(await wb.xlsx.writeBuffer(), fileBase() + ' - tai gio ' + (S.info.term + ' ' + S.info.year).replace(/\s+/g, ' ') + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  download(await wb.xlsx.writeBuffer(), fileBase() + ' - tai gio ' + (C.termLabel(S.info)).replace(/\s+/g, ' ') + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
 async function saveProfileFile() { const r = await download(C.serialize(S), (fileBase() || 'ho-so-truong').replace(/\s+/g, '-') + '.json', 'application/json'); if (r === 'saved') toast('Đã lưu file hồ sơ.'); }
 
@@ -1138,6 +1196,7 @@ document.addEventListener('click', e => {
     async delGV() { const t = S.teachers.find(x => x.id === d.id); if (!t) return; const n = Object.values(S.asg).filter(l => l.some(a => a.t === t.id)).length; if (!(await ask('Xoá ' + (t.full || t.name) + '?' + (n ? ' GV đang có ' + n + ' buổi được phân công, các phân công này cũng bị xoá.' : ''), 'Xoá'))) return; pushUndo(); S.teachers = S.teachers.filter(x => x.id !== t.id); for (const k of Object.keys(S.asg)) S.asg[k] = S.asg[k].filter(a => a.t !== t.id); S.pairs = S.pairs.filter(p => !p.includes(t.id)); persist(); render(); },
     attrPick() { openAttrPick(d.f); }, apSave() { saveAttrPick(d.f); },
     pickT() { openPickT(d.ck); }, pickTSave() { savePickT(d.ck); }, pickCSave() { savePickC(d.t); },
+    addTA() { const ta = S.teachers.find(t => t.ta) || S.teachers[1] || S.teachers[0]; S.tas.push({ main: '', ta: ta ? ta.id : '', ck: '', rate: 0 }); persist(); render(); }, delTA() { S.tas.splice(+d.i, 1); persist(); render(); },
     qAll() { quickAll(d.qm); }, copyPrev() { openCopyPrev(); }, copyPrevSave() { const id = $('#prevSel').value; try { const t = localStorage.getItem(LS_P + id); if (!t) return toast('Không đọc được hồ sơ này.'); copyFromProfile(C.upgrade(JSON.parse(t))); } catch (x) { toast('Không đọc được: ' + x.message, 5000); } },
     pkAll() { $$('.pkT').forEach(x => x.checked = true); }, pkNone() { $$('.pkT').forEach(x => x.checked = false); },
     addPair() { S.pairs.push([S.teachers[0].id, S.teachers[1].id]); persist(); render(); },
@@ -1361,7 +1420,8 @@ function applySugg() { if (!SUGG) return; pushUndo(); for (const [sid, l] of SUG
 
 document.addEventListener('change', e => {
   const el = e.target, d = el.dataset, v = el.type === 'checkbox' ? el.checked : el.value;
-  if (el.id === 'fPdt' && el.files[0]) return doImport(el.files[0]);
+  FLASHKEY = elKey(el);
+  if ((el.id === 'fPdt' || el.id === 'fPdtM') && el.files[0]) return doImport(el.files[0]);
   if (el.id === 'fGV' && el.files[0]) return importGV(el.files[0]);
   if (d.prevfile !== undefined && el.files && el.files[0]) { el.files[0].text().then(t => { try { copyFromProfile(C.deserialize(t)); } catch (x) { toast('Không mở được: ' + x.message, 5000); } }); return; }
   if (d.openfile !== undefined && el.files && el.files[0]) { el.files[0].text().then(async t => { try { const p = C.deserialize(t); const ex = loadIdx().some(x => x.id === p.id); if (ex && !(await ask('Hồ sơ này đã có trong máy. Ghi đè bằng nội dung trong file?', 'Ghi đè'))) return; S = p; undoS = []; redoS = []; persist(); ui.view = 'home'; render(); toast('Đã mở hồ sơ ' + (S.info.school || '')); } catch (x) { toast('Không mở được: ' + x.message, 5000); } }); return; }
@@ -1384,6 +1444,8 @@ document.addEventListener('change', e => {
   if (d.major) { S.majors[d.major] = C.norm(v); persist(); return render(); }
   if (d.ndept !== undefined) { setDeptCount(+v).then(() => { persist(); render(); }); return; }
   if (d.cdsel) { S.courses[d.cdsel].depts = v ? [v] : []; persist(); return render(); }
+  if (d.ttype) { const t = S.teachers.find(q => q.id === d.ttype); if (t) { t.ext = v === 'tg'; t.ta = v === 'ta'; if (t.ta) t.bal = false; } persist(); return render(); }
+  if (d.ta && d.ta.includes('|')) { const [i, f] = d.ta.split('|'); const p = S.tas[+i]; if (p) p[f] = f === 'rate' ? Math.max(0, Math.min(100, +v || 0)) / 100 : v; persist(); return render(); }
   if (d.tdsel) { const t = S.teachers.find(q => q.id === d.tdsel); if (t) t.depts = v ? [v] : []; persist(); return render(); }
   if (d.cdept) { const [k, x] = d.cdept.split('|'); const c = S.courses[k]; c.depts = v ? C.uniq([...c.depts, x]) : c.depts.filter(q => q !== x); persist(); return render(); }
   if (d.cname) { S.courses[d.cname].name = C.norm(v); S.courses[d.cname].userName = true; persist(); return render(); }

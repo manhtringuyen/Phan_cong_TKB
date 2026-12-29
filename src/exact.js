@@ -58,13 +58,15 @@ function buildExact(P, opt = {}) {
   K.forEach((k, j) => {
     const L = [];
     if (k.r > 0) for (let i = 0; i < NT; i++) {
-      const t = tl[i]; if (k.fixedT.includes(t.id)) continue;
+      const t = tl[i]; if (t.ta || k.fixedT.includes(t.id)) continue;
       if ((fixed.get(k.s.id) || []).some(a => a.t === t.id)) continue;
       if (k.c.depts.length && t.depts.length && !t.depts.some(d => k.c.depts.includes(d))) continue;
       const br = C.ruleBreaks(P, t, k.s, k.c, k.sp, {}).filter(b => b.l === 'bad').map(b => b.m);
       if (br.length && !relax) continue;
       if (k.dates.some(d => occOther(t.id, d.date, k.s.shift, k.s.id))) continue;
       if (k.dates.some(d => dayFixed(t.id, d.date, k.s.shift) + k.per > mx)) continue;
+      const tas = C.tasOf(P, t.id, k.s.ck).map(p => p.ta);
+      if (tas.some(ta => k.dates.some(d => occOther(ta, d.date, k.s.shift, k.s.id) || dayFixed(ta, d.date, k.s.shift) + k.per > mx))) continue;
       if (k.c.type === 'da' && P.pairs.some(([x, y]) => (x === t.id && k.fixedT.includes(y)) || (y === t.id && k.fixedT.includes(x)))) continue;
       L.push(i); if (br.length) RX.set(i + '|' + j, br);
     }
@@ -87,20 +89,21 @@ function buildExact(P, opt = {}) {
     if (!k.sp && k.fixedT.length) return;
     CN((cc.length ? cc.map(i => 'h' + i + '_' + j).join(' + ') + ' + ' : '') + 'q' + j + ' >= 1'); obj.push((k.sp ? 400 : 50) + ' q' + j);
   });
-  /* không trùng giờ, không quá số tiết/ngày */
-  for (let i = 0; i < NT; i++) {
-    const sm = new Map(), dm = new Map(), tid = tl[i].id;
-    K.forEach((k, j) => { if (!cand[j].includes(i)) return; for (const d of k.dates) { const key = d.date + '|' + k.s.shift; if (!sm.has(key)) sm.set(key, new Map()); const m = sm.get(key); if (!m.has(k.s.id)) m.set(k.s.id, []); m.get(k.s.id).push(j); if (!dm.has(d.date)) dm.set(d.date, new Map()); const dd = dm.get(d.date); const sk = k.s.id; if (!dd.has(sk)) dd.set(sk, { sh: k.s.shift, per: k.per, js: [] }); dd.get(sk).js.push(j); } });
+  /* không trùng giờ, không quá số tiết/ngày; trợ giảng đi theo GV chính nên chiếm giờ của cả hai */
+  const owners = new Map();
+  K.forEach((k, j) => { for (const i of cand[j]) { const os = [i, ...C.tasOf(P, tl[i].id, k.s.ck).map(p => ti.get(p.ta)).filter(o => o != null && o !== i)]; for (const o of os) { if (!owners.has(o)) owners.set(o, []); owners.get(o).push([j, i]); } } });
+  for (const [o, list] of owners) {
+    const sm = new Map(), dm = new Map(), tid = tl[o].id;
+    for (const [j, i] of list) { const k = K[j]; for (const d of k.dates) { const key = d.date + '|' + k.s.shift; if (!sm.has(key)) sm.set(key, new Map()); const m = sm.get(key); if (!m.has(k.s.id)) m.set(k.s.id, []); m.get(k.s.id).push(X(i, j)); if (!dm.has(d.date)) dm.set(d.date, new Map()); const dd = dm.get(d.date); if (!dd.has(k.s.id)) dd.set(k.s.id, { sh: k.s.shift, per: k.per, vs: [] }); dd.get(k.s.id).vs.push(X(i, j)); } }
     const seen = new Set();
-    for (const m of sm.values()) { if (m.size < 2) continue; const js = [...m.values()].flat(); const key = js.join(','); if (seen.has(key)) continue; seen.add(key); CN(js.map(j => X(i, j)).join(' + ') + ' <= 1'); }
+    for (const m of sm.values()) { if (m.size < 2) continue; const vs = C.uniq([...m.values()].flat()); const key = vs.join(','); if (seen.has(key)) continue; seen.add(key); CN(vs.join(' + ') + ' <= 1'); }
     const seenD = new Set();
     for (const [date, dd] of dm) {
       const ent = [...dd.values()];
-      /* tiết cố định trong ngày (các ca không thuộc phần đang giải) */
       const fm = A.dayLoad.get(tid + '|' + date); let f = 0; if (fm) for (const [sh, p] of fm) if (!ent.some(e => +e.sh === +sh)) f += p;
       if (ent.reduce((a, e) => a + e.per, 0) + f <= mx) continue;
-      const key = ent.map(e => e.js.join('/') + ':' + e.per).join(',') + '|' + f; if (seenD.has(key)) continue; seenD.add(key);
-      CN(ent.map(e => e.js.map(j => e.per + ' ' + X(i, j)).join(' + ')).join(' + ') + ' <= ' + Math.max(0, mx - f));
+      const key = ent.map(e => e.vs.join('/') + ':' + e.per).join(',') + '|' + f; if (seenD.has(key)) continue; seenD.add(key);
+      CN(ent.map(e => C.uniq(e.vs).map(v => e.per + ' ' + v).join(' + ')).join(' + ') + ' <= ' + Math.max(0, mx - f));
     }
   }
   /* không dạy chung một lớp đồ án */

@@ -123,7 +123,7 @@ function makeShifts(info) {
 C.makeShifts = makeShifts;
 
 function newProfile() {
-  const info = { school: '', unit: '', year: '2026-2027', term: 'Học kỳ II', daysPerWeek: 6, shiftsPerDay: 3, periodsPerShift: 4, periodMin: 50 };
+  const info = { school: '', unit: '', year: '2026-2027', term: '2', block: '', daysPerWeek: 6, shiftsPerDay: 3, periodsPerShift: 4, periodMin: 50 };
   return {
     app: 'xep-tkb-nhieu-truong', v: 1, id: 'p' + Date.now().toString(36),
     info,
@@ -138,7 +138,7 @@ function newProfile() {
     depts: ['Bộ môn 1'],
     courses: {},
     merges: { course: {}, group: {}, ask: {} },
-    teachers: [], perm: {}, pairs: [],
+    teachers: [], perm: {}, pairs: [], tas: [],
     src: null,
     sessions: [],
     asg: {}, lock: {}, share: {}, ratio: {},
@@ -157,7 +157,10 @@ function upgrade(p) {
   for (const k of Object.keys(d.rules)) if (p.rules[k] === undefined) p.rules[k] = d.rules[k];
   for (const k of Object.keys(d.merges)) if (!p.merges[k]) p.merges[k] = {};
   if (!p.conv.rows) p.conv = d.conv;
-  for (const t of p.teachers) { if (!t.depts) t.depts = []; if (!t.noShift) t.noShift = []; }
+  for (const t of p.teachers) { if (!t.depts) t.depts = []; if (!t.noShift) t.noShift = []; if (t.ta === undefined) t.ta = false; }
+  const tm = { 'học kỳ i': '1', 'học kỳ ii': '2', 'học kỳ hè': '3', 'hk1': '1', 'hk2': '2', 'hk3': '3' }; const tl = low(p.info.term);
+  if (!['1', '2', '3'].includes(p.info.term)) p.info.term = tm[tl] || (/iii|hè|3/.test(tl) ? '3' : /ii|2/.test(tl) ? '2' : '1');
+  if (!Array.isArray(p.tas)) p.tas = [];
   applySingleDept(p);
   return p;
 }
@@ -693,6 +696,9 @@ const sessSpecial = (P, s) => basesOf(s).some(b => isSpecial(P, b));
 C.sessSpecial = sessSpecial;
 const permOf = (P, tid, ck) => P.perm[tid + '|' + ck] || 'duoc';
 C.permOf = permOf;
+/* trợ giảng đi theo GV chính ở một môn cụ thể */
+function tasOf(P, tid, ck) { return (P.tas || []).filter(p => p.main === tid && p.ck === ck && p.ta && p.ta !== tid); }
+C.tasOf = tasOf;
 function courseOf(P, s) { return P.courses[s.ck] || { name: s.name, type: 'lt', nGV: 1, split: 'auto', depts: [] }; }
 C.courseOf = courseOf;
 const deptSess = (P, dept) => P.sessions.filter(s => !s.excluded && s.mode !== 'event' && inDept(P, s, dept));
@@ -723,7 +729,7 @@ function coefOf(P, s) {
 function analyze(P, opt = {}) {
   const weeksF = opt.weeks || null, dept = opt.dept || '*';
   const TM = new Map(P.teachers.map(t => [t.id, t]));
-  const A = { load: new Map(), conv: new Map(), byType: new Map(), byCourse: new Map(), byBlock: new Map(), nSess: new Map(), occ: new Map(), dayLoad: new Map(), iss: [], miss: 0, holHits: [], sessReal: 0, demand: 0, slots: new Map() };
+  const A = { taLoad: new Map(), load: new Map(), conv: new Map(), byType: new Map(), byCourse: new Map(), byBlock: new Map(), nSess: new Map(), occ: new Map(), dayLoad: new Map(), iss: [], miss: 0, holHits: [], sessReal: 0, demand: 0, slots: new Map() };
   const add = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
   const addIn = (m, k, k2, v) => { let x = m.get(k); if (!x) m.set(k, x = new Map()); x.set(k2, (x.get(k2) || 0) + v); };
   const blockOfW = w => { const i = P.cal.blocks.findIndex(b => w >= b.from && w <= b.to); return i < 0 ? '?' : i; };
@@ -755,6 +761,11 @@ function analyze(P, opt = {}) {
           const ok = date + '|' + s.shift, key = a.t + '|' + ok;
           let arr = A.occ.get(key); if (!arr) A.occ.set(key, arr = []); if (!arr.includes(s.id)) arr.push(s.id);
           const dk = a.t + '|' + date; let dd = A.dayLoad.get(dk); if (!dd) A.dayLoad.set(dk, dd = new Map()); dd.set(s.shift, per);
+          for (const p of tasOf(P, a.t, s.ck)) {
+            const tk = p.ta + '|' + ok; let ta = A.occ.get(tk); if (!ta) A.occ.set(tk, ta = []); if (!ta.includes(s.id)) ta.push(s.id);
+            const tdk = p.ta + '|' + date; let td = A.dayLoad.get(tdk); if (!td) A.dayLoad.set(tdk, td = new Map()); td.set(s.shift, per);
+            add(A.taLoad, p.ta, per); if (+p.rate > 0) { add(A.load, p.ta, portion * p.rate); add(A.conv, p.ta, portion * p.rate * k); }
+          }
         }
       }
     }
@@ -826,6 +837,13 @@ function canTake(P, A, t, s, ws, opt = {}) {
     if (occ && occ.some(id => id !== s.id)) { why.push('trùng giờ ' + dm(date) + ' (' + occ.filter(id => id !== s.id).map(id => sessShort(P, P.sessions.find(x => x.id === id))).join(', ') + ')'); break; }
     const dl = A.dayLoad.get(t.id + '|' + date); const cur = dl ? [...dl.entries()].filter(([k]) => +k !== +s.shift).reduce((x, [, v]) => x + v, 0) : 0;
     if (cur + per > mx) { why.push('ngày ' + dm(date) + ' đã dạy ' + cur + ' tiết, thêm buổi này sẽ vượt ' + mx); break; }
+    let taBad = false;
+    for (const p of tasOf(P, t.id, s.ck)) {
+      const o2 = A.occ.get(p.ta + '|' + date + '|' + s.shift); if (o2 && o2.some(id => id !== s.id)) { why.push('trợ giảng ' + tName(P.teachers.find(q => q.id === p.ta)) + ' trùng giờ ' + dm(date)); taBad = true; break; }
+      const d2 = A.dayLoad.get(p.ta + '|' + date); const c2 = d2 ? [...d2.entries()].filter(([k]) => +k !== +s.shift).reduce((x, [, v]) => x + v, 0) : 0;
+      if (c2 + per > mx) { why.push('trợ giảng ' + tName(P.teachers.find(q => q.id === p.ta)) + ' vượt ' + mx + ' tiết ngày ' + dm(date)); taBad = true; break; }
+    }
+    if (taBad) break;
   }
   if (c.type === 'da') for (const [x, y] of P.pairs) { const o = x === t.id ? y : y === t.id ? x : null; if (o && (P.asg[s.id] || []).some(a => a.t === o)) why.push('không dạy chung với ' + tName(P.teachers.find(q => q.id === o))); }
   const cap = ltCap(P);
@@ -847,7 +865,7 @@ function fitOf(P, A, t, s, opt = {}) {
   if (c.type === 'da') for (const [x, y] of P.pairs) { const o = x === t.id ? y : y === t.id ? x : null; if (o && list.some(a => a.t === o)) why.push('Không dạy chung với ' + tName(P.teachers.find(q => q.id === o))); }
   const cap = ltCap(P);
   if (cap && c.type === 'lt' && A.clsBy) { const set = A.clsBy.get(t.id + '|' + s.ck) || new Set(); if (!set.has(classKey(P, s)) && set.size >= cap) why.push('Đã dạy ' + set.size + ' lớp môn này (tối đa ' + cap + ')'); }
-  const freeW = [], clash = new Map(), over = []; let act = 0;
+  const freeW = [], clash = new Map(), over = [], taClash = []; let act = 0;
   const mx = dayMax(P), per = periodsOf(P, s);
   if (!s.self) for (const { w, date, hol } of datesOf(P, s)) {
     if (hol) continue; act++;
@@ -856,13 +874,19 @@ function fitOf(P, A, t, s, opt = {}) {
     for (const id of occ) { const x = clash.get(id) || []; x.push(w); clash.set(id, x); bad = true; }
     const dl = A.dayLoad.get(t.id + '|' + date); const cur = dl ? [...dl.entries()].filter(([k]) => +k !== +s.shift).reduce((x, [, v]) => x + v, 0) : 0;
     if (!occ.length && cur + per > mx) { over.push(date); bad = true; }
+    for (const p of tasOf(P, t.id, s.ck)) {
+      const o2 = (A.occ.get(p.ta + '|' + date + '|' + s.shift) || []).filter(id => id !== s.id);
+      const d2 = A.dayLoad.get(p.ta + '|' + date); const c2 = d2 ? [...d2.entries()].filter(([k]) => +k !== +s.shift).reduce((x, [, v]) => x + v, 0) : 0;
+      if (o2.length || c2 + per > mx) { taClash.push(tName(P.teachers.find(q => q.id === p.ta)) + ' ' + dm(date)); bad = true; }
+    }
     if (!bad) freeW.push(w);
   }
   for (const [id, ws] of clash) { const o = P.sessions.find(q => q.id === id); why.push('Trùng giờ ' + sessShort(P, o) + (ws.length >= act ? ' (cả ' + ws.length + ' tuần)' : ' (tuần ' + fmtWeeks(ws) + ')')); }
   if (over.length) why.push('Vượt ' + mx + ' tiết/ngày (' + over.slice(0, 3).map(dm).join(', ') + (over.length > 3 ? '… ' + over.length + ' ngày' : '') + ')');
+  if (taClash.length) why.push('Trợ giảng bận: ' + uniq(taClash).slice(0, 3).join(', ') + (taClash.length > 3 ? '…' : ''));
   const need = needOf(P, s), share = shareOf(P, s);
   const add = s.self ? per : act * (share === 'tuan' ? per : per / Math.max(1, need));
-  return { l: why.length ? 'bad' : why2.length ? 'warn' : 'ok', why: uniq(why), why2: uniq(why2), freeW, time: clash.size > 0 || over.length > 0, ruleBad: why.length - clash.size - (over.length ? 1 : 0) > 0, load: (A.load.get(t.id) || 0), after: (A.load.get(t.id) || 0) + add };
+  return { l: why.length ? 'bad' : why2.length ? 'warn' : 'ok', why: uniq(why), why2: uniq(why2), freeW, time: clash.size > 0 || over.length > 0 || taClash.length > 0, ruleBad: why.length - clash.size - (over.length ? 1 : 0) > 0, load: (A.load.get(t.id) || 0), after: (A.load.get(t.id) || 0) + add };
 }
 C.fitOf = fitOf;
 
@@ -872,18 +896,18 @@ function targets(P, A) {
   const m = new Map(); let rest = A.demand, fs = 0;
   for (const t of P.teachers) {
     if (+t.target > 0) { m.set(t.id, +t.target); rest -= +t.target; continue; }
-    if (t.bal === false || t.ext) { rest -= A.load.get(t.id) || 0; continue; }
+    if (t.bal === false || t.ext || t.ta) { rest -= A.load.get(t.id) || 0; continue; }
     fs += F_ADJ[t.adj] || 1;
   }
   const base = fs ? Math.max(0, rest) / fs : 0;
-  for (const t of P.teachers) if (!m.has(t.id) && t.bal !== false && !t.ext) m.set(t.id, base * (F_ADJ[t.adj] || 1));
+  for (const t of P.teachers) if (!m.has(t.id) && t.bal !== false && !t.ext && !t.ta) m.set(t.id, base * (F_ADJ[t.adj] || 1));
   return m;
 }
 C.targets = targets;
 /* tải mục tiêu theo từng bộ môn (cân tải trong bộ môn): GV thuộc nhiều bộ môn nhận phần chia đều */
 function targetsDept(P, A) {
   if ((P.depts || []).length <= 1) return targets(P, A);
-  const m = new Map(), F = t => F_ADJ[t.adj] || 1, free = t => !(+t.target > 0) && t.bal !== false && !t.ext;
+  const m = new Map(), F = t => F_ADJ[t.adj] || 1, free = t => !(+t.target > 0) && t.bal !== false && !t.ext && !t.ta;
   for (const t of P.teachers) if (+t.target > 0) m.set(t.id, +t.target);
   for (const d of P.depts) {
     const Ad = analyze(P, { dept: d }); let rest = Ad.demand, fs = 0;
@@ -903,7 +927,7 @@ function autoAssign(P, opt = {}) {
   const dept = opt.dept || '*', fillOnly = !!opt.fillOnly, iters = opt.iters || 24;
   const sess = deptSess(P, dept).filter(s => !P.lock[s.id]);
   const keep = JSON.stringify(P.asg);
-  const cand = s => { const c = courseOf(P, s); return P.teachers.filter(t => !c.depts.length || !t.depts.length || t.depts.some(d => c.depts.includes(d))); };
+  const cand = s => { const c = courseOf(P, s); return P.teachers.filter(t => !t.ta && (!c.depts.length || !t.depts.length || t.depts.some(d => c.depts.includes(d)))); };
   let best = null;
   for (let it = 0; it < iters; it++) {
     P.asg = JSON.parse(keep);
@@ -950,6 +974,7 @@ function quickAdd(P, A, s, tid, need) {
     A.load.set(tid, (A.load.get(tid) || 0) + portion);
     const key = tid + '|' + date + '|' + s.shift; let arr = A.occ.get(key); if (!arr) A.occ.set(key, arr = []); if (!arr.includes(s.id)) arr.push(s.id);
     const dk = tid + '|' + date; let dd = A.dayLoad.get(dk); if (!dd) A.dayLoad.set(dk, dd = new Map()); dd.set(s.shift, per);
+    for (const p of tasOf(P, tid, s.ck)) { const tk = p.ta + '|' + date + '|' + s.shift; let ta = A.occ.get(tk); if (!ta) A.occ.set(tk, ta = []); if (!ta.includes(s.id)) ta.push(s.id); const tdk = p.ta + '|' + date; let td = A.dayLoad.get(tdk); if (!td) A.dayLoad.set(tdk, td = new Map()); td.set(s.shift, per); }
   }
 }
 
@@ -961,7 +986,8 @@ function gvText(P, s, fmt) {
   const allW = s.weeks || [];
   const byGroup = new Map();
   for (const a of list) { const g = a.group || '*'; if (!byGroup.has(g)) byGroup.set(g, []); byGroup.get(g).push(a); }
-  const one = arr => arr.map(a => nm(a) + (a.weeks && a.weeks.length && a.weeks.length < allW.length ? ' (tuần ' + fmtWeeks(a.weeks) + ')' : '') + (a.role === 'chu' && arr.length > 1 ? ' (chủ trì)' : '')).join(', ');
+  const taT = a => { const l = tasOf(P, a.t, s.ck).map(p => TM.get(p.ta)).filter(Boolean); return l.length ? ' (TG: ' + l.map(t => fmt === 'short' ? tName(t) : tFull(t)).join(', ') + ')' : ''; };
+  const one = arr => arr.map(a => nm(a) + taT(a) + (a.weeks && a.weeks.length && a.weeks.length < allW.length ? ' (tuần ' + fmtWeeks(a.weeks) + ')' : '') + (a.role === 'chu' && arr.length > 1 ? ' (chủ trì)' : '')).join(', ');
   if (byGroup.size === 1 && byGroup.has('*')) return one(list);
   return [...byGroup.entries()].map(([g, arr]) => (g === '*' ? '' : g.replace(/^.*\s/, 'N') + ': ') + one(arr)).join('; ');
 }
@@ -982,6 +1008,10 @@ C.exportCells = exportCells;
 function serialize(P) { return JSON.stringify(P, null, 1); }
 function deserialize(txt) { const o = JSON.parse(txt); if (!o || o.app !== 'xep-tkb-nhieu-truong') throw new Error('Đây không phải file hồ sơ của công cụ này'); return upgrade(o); }
 C.serialize = serialize; C.deserialize = deserialize;
+/* nhãn học kỳ: "HK2 2026-2027 · Block 1" */
+function termLabel(info) { if (!info) return ''; return ('HK' + (info.term || '') + ' ' + (info.year || '') + (info.block ? ' · ' + info.block : '')).trim(); }
+function yearOptions(cur) { const y = new Date().getFullYear(), out = []; for (let i = y - 3; i <= y + 2; i++) out.push(i + '-' + (i + 1)); if (cur && !out.includes(cur)) out.unshift(cur); return out; }
+C.termLabel = termLabel; C.yearOptions = yearOptions;
 
 if (typeof module !== 'undefined' && module.exports) module.exports = C; else root.TKB = C;
 })(typeof window !== 'undefined' ? window : globalThis);

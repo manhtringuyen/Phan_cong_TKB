@@ -1,6 +1,6 @@
 // Bản 5 trong jsdom: phương án khác nhau, Dừng, chẩn đoán + nới luật, mở quyền dạy, tối đa lớp LT, ưu tiên chủ trì
 const { JSDOM, VirtualConsole } = require('jsdom'), fs = require('fs'), path = require('path');
-const html = fs.readFileSync(path.join(__dirname, '../dist/XepTKB_NhieuTruong_v5.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '../dist/XepTKB_NhieuTruong_v6.html'), 'utf8');
 const vc = new VirtualConsole(); const errs = []; vc.on('jsdomError', e => { if (!/navigation/.test(e.message)) { errs.push(e.message); console.log('JSDOM ERR', e.message.slice(0, 200)); } });
 const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'https://local.test/', pretendToBeVisual: true, virtualConsole: vc,
   beforeParse(w) { w.matchMedia = () => ({ matches: false, addListener() { }, removeListener() { } }); w.scrollTo = () => { }; w.WebAssembly = WebAssembly; } });

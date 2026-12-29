@@ -1,6 +1,6 @@
 // Chạy giao diện trong jsdom: nhập file mẫu, xử lý mục cần xem, thêm GV, gợi ý tự động, xuất
 const { JSDOM, VirtualConsole } = require('jsdom'), fs = require('fs'), path = require('path');
-const html = fs.readFileSync(path.join(__dirname, '../dist/XepTKB_NhieuTruong_v5.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '../dist/XepTKB_NhieuTruong_v6.html'), 'utf8');
 const vc = new VirtualConsole(); const errs = [];
 vc.on('jsdomError', e => { errs.push(e.message); console.log('JSDOM ERR', (e.message || '').slice(0, 300), e.detail ? String(e.detail.stack || e.detail).slice(0, 600) : ''); });
 const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'https://local.test/', pretendToBeVisual: true, virtualConsole: vc,
@@ -57,8 +57,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   for (const [n, d] of names) { click($('[data-act=addGV]')); await sleep(5); $('#gFull').value = n; $('#gDeg').value = d; click($('[data-act=addGVSave]')); await sleep(5); }
   change($$('[data-tdsel]').find(x => x.dataset.tdsel === S().teachers[4].id), 'Mỹ thuật'); await sleep(5);
   console.log('menu bộ môn ở bảng GV:', $$('[data-tdsel]').length, S().teachers.map(t => t.name + ':' + t.depts).join(' '));
-  change($('[data-ui=dept]'), 'Bộ môn 1'); await sleep(10);
-  change($$('[data-tf]').find(x => x.dataset.tf === S().teachers[5].id + '|ext'), '1');
+  change($('[data-ui=gvf]'), 'Bộ môn 1'); await sleep(10);
+  console.log('lọc theo bộ môn:', $$('[data-tdsel]').length, 'GV, ma trận', $$('[data-quick]').length, 'hàng');
+  change($$('[data-ttype]').find(x => x.dataset.ttype === S().teachers[5].id), 'tg'); await sleep(10);
+  console.log('ô đơn vị công tác:', $$('[data-tf]').filter(x => /\|org$/.test(x.dataset.tf)).length, '(chỉ GV thỉnh giảng)');
   change($$('[data-tf]').find(x => x.dataset.tf === S().teachers[0].id + '|chair'), true);
   console.log('teachers', S().teachers.map(t => t.deg + ' ' + t.full + '/' + t.name + (t.ext ? '(TG)' : '')).join('; '));
   // lựa chọn nhanh ở danh mục GV (giống bản HUCE)

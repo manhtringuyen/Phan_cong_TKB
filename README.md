@@ -1,6 +1,6 @@
 # Phan_cong_TKB
 
-Công cụ phân công giảng dạy: **Xếp TKB nhiều trường, bản 5**.
+Công cụ phân công giảng dạy: **Xếp TKB nhiều trường, bản 6**.
 
 Công cụ phân công giảng viên vào lịch phòng học mà Phòng Đào tạo đã xếp, dùng được cho nhiều trường. Mỗi trường khai báo thông tin chung (số ca, số tiết/ca, giờ bắt đầu, thời lượng tiết, bộ môn, ngày lễ, quy đổi giờ) và lưu thành một file hồ sơ riêng.
 
@@ -26,7 +26,7 @@ npm install
 node build.js
 ```
 
-File dựng ra nằm ở `dist/XepTKB_NhieuTruong_v5.html` (chép đè lên `index.html` nếu muốn cập nhật bản dùng ngay).
+File dựng ra nằm ở `dist/XepTKB_NhieuTruong_v6.html` (chép đè lên `index.html` nếu muốn cập nhật bản dùng ngay).
 
 ## Kiểm thử
 

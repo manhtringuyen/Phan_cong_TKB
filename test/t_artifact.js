@@ -1,6 +1,6 @@
 // Giả lập khung artifact: confirm/alert bị chặn, tải file qua claude.use('downloads')
 const { JSDOM, VirtualConsole } = require('jsdom'), fs = require('fs'), path = require('path');
-const html = fs.readFileSync(path.join(__dirname, '../dist/XepTKB_NhieuTruong_v5.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '../dist/XepTKB_NhieuTruong_v6.html'), 'utf8');
 const vc = new VirtualConsole(); const errs = [];
 vc.on('jsdomError', e => { errs.push(e.message); console.log('JSDOM ERR', (e.message || '').slice(0, 200)); });
 const saved = []; let mode = 'ok';

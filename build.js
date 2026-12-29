@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path');
 const rd = p => fs.readFileSync(path.join(__dirname, p), 'utf8');
 const lib = p => fs.readFileSync(require.resolve(p), 'utf8').replace(/<\/script/gi, '<\\/script');
-const ver = 'bản 5 · ' + new Date().toISOString().slice(0, 10);
+const ver = 'bản 6 · ' + new Date().toISOString().slice(0, 10);
 const html = `<!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -35,6 +35,6 @@ const html = `<!DOCTYPE html>
 <script>${rd('src/ui.js')}</script>
 </body>
 </html>`;
-const out = path.join(__dirname, 'dist', 'XepTKB_NhieuTruong_v5.html');
+const out = path.join(__dirname, 'dist', 'XepTKB_NhieuTruong_v6.html');
 fs.writeFileSync(out, html.replace(/\uFFFD/g, "\\uFFFD"));
 console.log(out, (html.length / 1024 / 1024).toFixed(2) + ' MB');

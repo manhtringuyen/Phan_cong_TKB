@@ -1,4 +1,14 @@
-# Công cụ thời khoá biểu nhiều trường — bản 5 (28/12/2026)
+# Công cụ thời khoá biểu nhiều trường — bản 6 (29/12/2026)
+
+Bản 6 (`XepTKB_NhieuTruong_v6.html`): giao diện theo mockup Trí duyệt ngày 29/12/2026.
+- **Bảng không nhảy khi sửa:** sửa một ô thì trang giữ nguyên chỗ cuộn và ô đang chọn, thứ tự dòng không đổi, dòng vừa sửa tô sáng khoảng 2 giây. Bảng môn mặc định theo thứ tự trong file nhà trường, có thể chọn theo tên môn.
+- **Khung các mục hiện đúng kiểu:** bản 3–5 có lỗi làm mọi khung bị thu nhỏ như thẻ buổi học; bản 6 đã tách riêng.
+- **Hồ sơ trường:** Năm học, Học kỳ (1, 2, 3) và Block (Block 1, Block 2) là ba ô riêng. Hồ sơ cũ ghi “Học kỳ II” tự đổi sang Học kỳ 2.
+- **Màn 3:** bảng Ngành · khoá · lớp · nhóm có tiêu đề cột, nằm trên bảng môn; bảng môn giãn hết chiều rộng.
+- **Màn 4:** bảng giảng viên vừa màn hình, các nút Chọn nhanh thẳng hàng, ô lọc theo bộ môn ngay dưới tiêu đề cột Bộ môn (lọc cả bảng GV và bảng Môn được dạy). Ô Đơn vị công tác chỉ hiện với Thỉnh giảng. Trong bảng Môn được dạy, cột Giảng viên đứng yên khi cuộn ngang; môn cùng bộ môn đứng cạnh nhau và cùng màu.
+- **Trợ giảng:** loại GV mới “Trợ giảng / thực tập”; bảng Trợ giảng gồm GV chính, trợ giảng, một môn cụ thể và cách tính giờ (mặc định không tính, chọn được 25%, 50%, 100%). Khi GV chính được xếp vào buổi của môn đó, trợ giảng tự đi theo; trợ giảng không tính vào số GV cần, nhưng vẫn được kiểm tra trùng giờ và số tiết trong ngày, kể cả khi xếp tự động. Phân công hiện “+ TG tên”, Tải giờ có cột Giờ trợ giảng, TKB của trợ giảng ghi “Trợ giảng cho …”, file xuất ghi “GV A (TG: TG 1)”.
+- **Phân công:** thẻ buổi ghi ca và số GV cần (mỗi nhóm), dải ngày lễ nói rõ các buổi đó không tính trùng giờ và tải; danh sách GV ghi bộ môn và thỉnh giảng/trợ giảng.
+- **Tải giờ khi chưa xếp ai** và **mở lần đầu trên điện thoại** có màn riêng.
 
 Bản 5 (`XepTKB_NhieuTruong_v5.html`, khoảng 7 MB): có bộ giải chính xác HiGHS như bản HUCE, nhúng sẵn nên vẫn chạy offline.
 - **Xếp lịch tự động:** bộ giải tìm phương án đủ người, không trùng giờ, không quá số tiết trong ngày, cân tải trong từng bộ môn, có người chủ trì ở buổi đồ án, ưu tiên GV được đánh dấu “Ưu tiên”. Kết quả luôn được so với cách chọn nhanh và giải lại từng phần cho tốt dần, khoảng 20 giây. Mỗi lần bấm ra một phương án khác, tự lưu “Phương án 1, 2…”; hết cách khác thì công cụ báo. Có thanh tiến trình và nút Dừng (dừng là giữ nguyên phân công cũ).
@@ -17,7 +27,7 @@ Bản 3 (`XepTKB_NhieuTruong_v3.html`): tab Phân công làm lại theo bản HU
 Bản 2 (`XepTKB_NhieuTruong_v2.html`): Hồ sơ trường khai báo số nhóm chuyên môn/bộ môn giảng dạy trong kỳ và tên từng nhóm; chỉ một nhóm thì mọi môn và mọi GV mặc định thuộc nhóm đó. Cột bộ môn ở bảng môn (bước 3) và bảng giảng viên (bước 4) là menu chọn. Bản 1 (`XepTKB_NhieuTruong.html`) và bản 2 giữ nguyên.
 
 ## Dùng
-Mở `XepTKB_NhieuTruong_v5.html` bằng Chrome, Edge hoặc Firefox. Không cần mạng: thư viện đọc và ghi Excel đã nhúng sẵn trong file.
+Mở `XepTKB_NhieuTruong_v6.html` bằng Chrome, Edge hoặc Firefox. Không cần mạng: thư viện đọc và ghi Excel đã nhúng sẵn trong file.
 
 1. **Tổng quan:** khai báo tên trường, năm học, học kỳ, số ngày học/tuần, số ca/ngày, số tiết/ca, phút/tiết (mặc định 50). Giờ bắt đầu ca tự đặt theo chuẩn: 4 tiết/ca → 7h30 và 13h00; 6 tiết/ca → 6h30 và 12h30; ca tối 18h30–21h30. Kéo file Excel của Phòng Đào tạo vào ô tải file.
 2. **Hồ sơ trường:** Thứ Hai tuần 1 (tự đoán từ ngày ghi trong file), block, ngày học, ca, ngày nghỉ lễ (tự tính Tết Âm lịch và Giỗ Tổ theo âm lịch), quy đổi giờ (tuỳ chọn), phòng, giới hạn tiết/ngày (18 tiết → 9, 12 tiết → 8, số khác trường tự đặt), danh sách bộ môn.

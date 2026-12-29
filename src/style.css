@@ -229,15 +229,15 @@ table.tkb tr.lk td.cn::after{content:' 🔒'}
 .wk .hd{background:var(--soft);padding:6px;font-size:12.5px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:2}
 .wk .th{position:static;border-right:1px solid var(--rule)}
 .wk .c{border-bottom:1px solid var(--rule);border-left:1px solid var(--rule);padding:4px;min-height:44px}
-.card{border:1px solid var(--rule);border-left:4px solid var(--cw);border-radius:8px;padding:5px 7px;margin:0 0 5px;background:var(--bg);font-size:13px}
-.card .ct{display:flex;justify-content:space-between;gap:4px;align-items:start}
-.card .cnm{line-height:1.25}
-.card .cls{color:var(--ink);font-size:12.5px}.card .note{font-size:11.5px;color:var(--mute)}
-.card .slots{margin-top:3px}
-.card.other{opacity:.5}
-.card.mine{background:color-mix(in srgb,var(--teal) 9%,var(--bg))}
-.card.miss,tr.miss td.cn{box-shadow:0 0 0 1px var(--amber) inset}
-.card.bad,tr.bad td.cn{box-shadow:0 0 0 2px var(--red) inset}
+.scard{border:1px solid var(--rule);border-left:4px solid var(--cw);border-radius:8px;padding:5px 7px;margin:0 0 5px;background:var(--bg);font-size:13px}
+.scard .ct{display:flex;justify-content:space-between;gap:4px;align-items:start}
+.scard .cnm{line-height:1.25}
+.scard .cls{color:var(--ink);font-size:12.5px}.scard .note{font-size:11.5px;color:var(--mute)}
+.scard .slots{margin-top:3px}
+.scard.other{opacity:.5}
+.scard.mine{background:color-mix(in srgb,var(--teal) 9%,var(--bg))}
+.scard.miss,tr.miss td.cn{box-shadow:0 0 0 1px var(--amber) inset}
+.scard.bad,tr.bad td.cn{box-shadow:0 0 0 2px var(--red) inset}
 .fit-ok{outline:3px solid light-dark(#2e9d57,#6fd894)!important;outline-offset:-2px}
 .fit-warn{outline:3px solid var(--amber)!important;outline-offset:-2px}
 .fit-bad,.fit-in{opacity:.38}
@@ -271,3 +271,32 @@ table.tkb tr.lk td.cn::after{content:' 🔒'}
 .modal.ask{z-index:80}.modal.ask .box{max-width:460px}.modal.ask .askmsg{margin:0;white-space:pre-line;font-size:15px}
 .modal.prog{z-index:90}.modal.prog .box{max-width:440px}.pbar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin:10px 0}.pbar i{display:block;height:100%;width:5%;background:var(--teal);transition:width .4s}
 td.red{color:var(--red)}td.amber{color:var(--amber)}
+/* bản 6: bảng không nhảy, dòng vừa sửa, bảng GV vừa màn hình, ma trận môn theo bộ môn */
+@keyframes just{from{background:color-mix(in srgb,var(--amber) 28%,var(--bg))}to{background:transparent}}
+tr.just>td,tr.just>th,.scard.just,label.just{animation:just 2s ease-out}
+table.gvt{table-layout:fixed;width:100%}
+table.gvt th{vertical-align:bottom;white-space:normal;font-size:12.5px;line-height:1.25}
+table.gvt td{vertical-align:top}
+table.gvt input[type=text],table.gvt input[type=number],table.gvt select{width:100%;min-width:0}
+table.gvt td.nsh label{display:block;white-space:nowrap;font-size:12.5px}
+table.gvt th .flt{display:block;width:100%;margin-top:4px;font-weight:400}
+table.gvt th .qk{display:block;margin-top:4px}
+.gvw{overflow-x:visible}
+table.mx th.mh{vertical-align:bottom;min-width:96px;max-width:140px;white-space:normal;font-size:12.5px;line-height:1.2}
+table.mx th.mh .mn{display:block;font-weight:600}
+table.mx th.mh small{display:block;margin:2px 0 4px}
+table.mx .stk{position:sticky;left:0;z-index:3;background:var(--bg);min-width:120px;text-align:left}
+table.mx .stk2{position:sticky;left:120px;z-index:3;background:var(--bg);min-width:150px}
+table.mx thead .stk,table.mx thead .stk2{z-index:5}
+table.mx td select{width:100%}
+table.mj td input{width:100%}
+.mobile-first{display:none}
+@media(max-width:700px){.mobile-first{display:block}}
+.tgchip{display:inline-flex;align-items:center;border:1px dashed #8A3FA0;color:#8A3FA0;font-style:italic;border-radius:99px;padding:0 7px;margin:1px 2px;font-size:12px}
+.tgnote{display:block;color:#8A3FA0;font-style:italic}
+table.ct{table-layout:fixed;width:100%}
+table.ct th{vertical-align:bottom;white-space:normal}
+table.ct td{white-space:normal;overflow-wrap:anywhere}
+table.ct input,table.ct select{width:100%;min-width:0}
+.ctw{overflow:visible;max-height:none}
+table.mx th.stk,table.mx td.stk2,table.mx th.stk2{box-shadow:inset -1px 0 0 var(--rule)}
