@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Phân công giảng viên</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F4F1;color:#1C1F23;font-family:Inter,system-ui,sans-serif}
+a{color:#2457C5}a:hover{color:#173C8C}
+.nv{color:#E6E8EB;text-decoration:none;padding:10px 12px;border-radius:6px;font-size:14px}
+.nv:hover{background:#2E333A;color:#fff}
+.nv.on{background:#fff;color:#1C1F23;font-weight:600}
+.card{background:#fff;border:1px solid #DEDDD8;border-radius:10px;padding:20px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #DEDDD8;border-radius:8px;font-size:13px;background:#fff}
+.t th,.t td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #ECEBE7;line-height:1.45}
+.t thead th{background:#F0EFEA;font-weight:600;color:#3D4249}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#EEF2FB;color:#1E4AA8;margin:1px 2px 1px 0}
+.warn{background:#FCEEE3;color:#9A3F06}.ok{background:#E6F2EA;color:#1D6B3A}.guess{background:#F3EAF9;color:#6B2A8F}
+.step{flex:1 1 160px;background:#fff;border:1px solid #DEDDD8;border-radius:10px;padding:14px;text-decoration:none;color:#1C1F23;display:flex;flex-direction:column;gap:6px}
+.step:hover{border-color:#2457C5;color:#1C1F23}
+</style>
+</helmet>
+<div style="min-height:100vh">
+<header style="background:#1C1F23;color:#fff;padding:10px 24px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center">
+<div style="font-weight:700;font-size:17px">Xếp TKB <span style="font-weight:400;color:#C9CDD3">· Hồ sơ: Trường B · HK2 2026-2027</span></div>
+<nav aria-label="Các bước" style="display:flex;flex-wrap:wrap;gap:4px">
+<a class="nv" href="Main.dc.html">Tổng quan</a><a class="nv" href="HoSoTruong.dc.html">1 Hồ sơ trường</a><a class="nv" href="NhapFile.dc.html">2 Nhập file</a><a class="nv" href="DanhMuc.dc.html">3 Lớp · nhóm · môn</a><a class="nv" href="GiangVien.dc.html">4 Giảng viên</a><a class="nv on" href="PhanCong.dc.html">5 Phân công</a><a class="nv" href="TaiGio.dc.html">6 Tải giờ &amp; xuất</a>
+</nav>
+</header>
+<main style="max-width:1200px;margin:0 auto;padding:28px 24px 48px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:28px">PHÂN CÔNG GIẢNG VIÊN</h1><p style="margin:0;color:#4A5058;font-size:14px">Môn của bộ môn hiện đậm, môn khác hiện mờ để thấy phòng đã kín.</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button style="min-height:44px;padding:0 14px;background:#2457C5;color:#fff;border:0;border-radius:6px;font:inherit;font-size:14px;font-weight:600">Gợi ý tự động</button>
+<button style="min-height:44px;padding:0 14px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit;font-size:14px">Khoá các ô đã chọn</button>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px">
+<span style="color:#4A5058">Xem theo</span>
+<div style="display:flex;border:1px solid #C9C8C2;border-radius:6px;overflow:hidden"><button style="min-height:40px;padding:0 12px;border:0;background:#1C1F23;color:#fff;font:inherit">Phòng × ca</button><a href="PhanCongTuan.dc.html" style="display:inline-flex;align-items:center;min-height:40px;padding:0 12px;background:#fff;color:#1C1F23;text-decoration:none">Theo tuần</a><button style="min-height:40px;padding:0 12px;border:0;background:#fff;font:inherit">Lớp</button><button style="min-height:40px;padding:0 12px;border:0;background:#fff;font:inherit">Giảng viên</button></div>
+<span style="color:#4A5058;margin-left:8px">Thứ</span>
+<div style="display:flex;flex-wrap:wrap;gap:4px"><button style="min-height:40px;min-width:44px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit">2</button><button style="min-height:40px;min-width:44px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit">3</button><button style="min-height:40px;min-width:44px;border:0;background:#1C1F23;color:#fff;border-radius:6px;font:inherit">4</button><button style="min-height:40px;min-width:44px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit">5</button><button style="min-height:40px;min-width:44px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit">6</button><button style="min-height:40px;min-width:44px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit">7</button></div>
+<span style="color:#4A5058;margin-left:8px">Tuần</span>
+<select aria-label="Tuần" style="min-height:40px;padding:0 8px;border:1px solid #C9C8C2;border-radius:6px;font:inherit"><option>Cả block (1–7)</option><option>Tuần 1 · 21/12</option></select>
+<span style="color:#4A5058;margin-left:8px">Block</span>
+<select aria-label="Block" style="min-height:40px;padding:0 8px;border:1px solid #C9C8C2;border-radius:6px;font:inherit"><option>Block 1 · tuần 1–7</option><option>Block 2 · tuần 8–14</option><option>Cả học kỳ</option></select>
+</div>
+<div role="status" style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 14px;background:#FCEEE3;color:#7A3205;border-radius:8px;font-size:14px;line-height:1.5"><span><b>Buổi rơi vào ngày nghỉ lễ:</b> Thứ 6 01/01 (Tết Dương lịch) và Thứ 5–7 04/02–06/02 (Tết Âm lịch). Các buổi này không tính giờ cho đến khi bạn xử lý.</span><button style="min-height:40px;padding:0 12px;border:1px solid #D9A47A;background:#fff;border-radius:6px;font:inherit;font-size:13px;color:#7A3205">Xem các buổi</button></div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+<div style="flex:999 1 600px;min-width:0;overflow-x:auto">
+<div style="display:grid;grid-template-columns:110px repeat(3,minmax(170px,1fr));gap:6px;font-size:13px;min-width:640px">
+<div style="padding:8px;font-weight:600;color:#3D4249">Phòng</div><div style="padding:8px;font-weight:600;color:#3D4249">Sáng · 7h30–11h10</div><div style="padding:8px;font-weight:600;color:#3D4249">Chiều · 13h00–16h40</div><div style="padding:8px;font-weight:600;color:#3D4249">Tối</div>
+
+<div style="padding:8px;font-weight:600">D1.1</div>
+<div style="padding:8px;background:#EEEDEA;border-radius:6px;color:#5B616A">K33KT1 · Tiếng Anh cơ bản 2</div>
+<div style="padding:8px;background:#EEEDEA;border-radius:6px;color:#5B616A">K31ĐH6 · Sáng tác bộ bao bì sản phẩm</div>
+<div style="padding:8px;color:#8A8F96">—</div>
+
+<div style="padding:8px;font-weight:600">D1.2</div>
+<div style="padding:8px;background:#fff;border:1px solid #DEDDD8;border-radius:6px;display:flex;flex-direction:column;gap:4px"><b>K31KT · Nghiên cứu kiến trúc truyền thống</b><span><span class="chip">GV A · tuần 1–4</span><span class="chip">GV B · tuần 5–7</span></span></div>
+<div style="padding:8px;color:#8A8F96">—</div>
+<div style="padding:8px;color:#8A8F96">—</div>
+
+<div style="padding:8px;font-weight:600">D1.5</div>
+<div style="padding:8px;background:#EEEDEA;border-radius:6px;color:#5B616A">K33TT1,2 · Đồ họa thời trang</div>
+<div style="padding:8px;background:#fff;border:1px solid #DEDDD8;border-radius:6px;display:flex;flex-direction:column;gap:4px"><b>K33KT1,2 · Vẽ ghi</b><span><span class="chip">Nhóm 1 · GV C</span><button style="min-height:28px;padding:0 8px;border:1px dashed #9A3F06;background:#FFFBF6;color:#9A3F06;border-radius:999px;font:inherit;font-size:12px">Nhóm 2 · + Thêm GV</button></span></div>
+<div style="padding:8px;color:#8A8F96">—</div>
+
+<div style="padding:8px;font-weight:600">D2.2 (P. Máy)</div>
+<div style="padding:8px;background:#EEEDEA;border-radius:6px;color:#5B616A">K34KT2 · Tin học chuyên ngành</div>
+<div style="padding:8px;background:#EEEDEA;border-radius:6px;color:#5B616A">K34KT3 · Tin học chuyên ngành</div>
+<div style="padding:8px;color:#8A8F96">—</div>
+
+<div style="padding:8px;font-weight:600">D2.3</div>
+<div style="padding:8px;background:#EEEDEA;border-radius:6px;color:#5B616A">K34ĐH3 · Tiếng anh cơ bản 2</div>
+<div style="padding:8px;background:#F5F8FE;border:2px solid #2457C5;border-radius:6px;display:flex;flex-direction:column;gap:4px"><b>K32KT · Đồ án 5: công trình văn hoá</b><span><span class="chip">GV A · chủ trì</span><span class="chip">GV D</span><span class="chip">GV E</span></span></div>
+<div style="padding:8px;color:#8A8F96">—</div>
+
+<div style="padding:8px;font-weight:600">C2.5 (6)</div>
+<div style="padding:8px;background:#fff;border:1px solid #DEDDD8;border-radius:6px;display:flex;flex-direction:column;gap:4px"><b>K33KT3,4 · Vẽ ghi</b><span style="color:#5B616A">13/1: học lý thuyết cả lớp</span><span><button style="min-height:28px;padding:0 8px;border:1px dashed #9A3F06;background:#FFFBF6;color:#9A3F06;border-radius:999px;font:inherit;font-size:12px">+ Thêm GV</button></span></div>
+<div style="padding:8px;background:#EEEDEA;border-radius:6px;color:#5B616A">K32NT 4,5,6 · Đồ án chuyên ngành 3</div>
+<div style="padding:8px;color:#8A8F96">—</div>
+
+<div style="padding:8px;font-weight:600">LMS</div>
+<div style="padding:8px;background:#EEEDEA;border-radius:6px;color:#5B616A">K34KT · Pháp luật đại cương</div>
+<div style="padding:8px;color:#8A8F96">—</div>
+<div style="padding:8px;color:#8A8F96">—</div>
+</div>
+<p style="margin:10px 0 0;font-size:13px;color:#4A5058">Một phần của Thứ 4; trên bản thật hiện đủ 21 phòng.</p>
+</div>
+
+<aside class="card" style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#5B616A">Thứ 4 · Chiều · D2.3 · tuần 1–7</span><h2 style="margin:0;font-size:18px">Đồ án 5: công trình văn hoá · K32KT</h2><span style="font-size:13px;color:#4A5058">7 buổi × 4 tiết = 28 tiết · chia đều 3 GV</span></div>
+<table class="t" style="width:100%">
+<thead><tr><th scope="col" style="width:30%">GV</th><th scope="col" style="width:30%">Vai trò</th><th scope="col" style="width:20%">Tuần</th><th scope="col" style="width:20%">Tiết</th></tr></thead>
+<tbody>
+<tr><th scope="row">GV A</th><td>Chủ trì</td><td>1–7</td><td>9,3</td></tr>
+<tr><th scope="row">GV D</th><td>Hướng dẫn</td><td>1–7</td><td>9,3</td></tr>
+<tr><th scope="row">GV E</th><td>Hướng dẫn</td><td>1–7</td><td>9,3</td></tr>
+</tbody>
+</table>
+<div style="display:flex;flex-wrap:wrap;gap:6px;font-size:13px"><span style="color:#4A5058">Chia giờ:</span><span class="chip">Đều</span><span class="chip" style="background:#EFEFEC;color:#4A5058">Theo vai trò</span><span class="chip" style="background:#EFEFEC;color:#4A5058">Theo tuần</span></div>
+<div style="padding:10px;background:#FCEEE3;color:#7A3205;border-radius:6px;font-size:13px;line-height:1.5">GV A đã dạy sáng Thứ 4 ở D1.2, nên ngày này đủ 2 ca, chạm giới hạn.</div>
+<div style="font-size:13px;line-height:1.6"><b>GV rảnh chiều Thứ 4, được dạy đồ án:</b><br><span class="chip ok">GV B</span><span class="chip ok">GV F</span></div>
+<button style="min-height:44px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit;font-size:14px">+ Thêm giảng viên vào buổi</button>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,587 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "DanhMuc.dc.html": {
+      "expand": "fill",
+      "h": 1800,
+      "is_interactive": true,
+      "title": "3 · Lớp, nhóm, môn",
+      "w": 1280,
+      "x": 0,
+      "y": 2890
+    },
+    "HoSoTruong.dc.html": {
+      "expand": "fill",
+      "h": 1720,
+      "is_interactive": true,
+      "title": "1 · Hồ sơ trường",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "M-LichGV.dc.html": {
+      "h": 844,
+      "title": "Điện thoại · Lịch của tôi",
+      "w": 390,
+      "x": 0,
+      "y": 5010
+    },
+    "M-PhanCong.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Điện thoại · Phân công một buổi",
+      "w": 390,
+      "x": 470,
+      "y": 5010
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 2480,
+      "is_interactive": true,
+      "title": "0 · Tổng quan: luồng, mô hình dữ liệu, việc cần chốt",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "NhapFile.dc.html": {
+      "expand": "fill",
+      "h": 2050,
+      "is_interactive": true,
+      "title": "2 · Nhập file và ghép cột",
+      "w": 1280,
+      "x": 2720,
+      "y": 2890
+    },
+    "PhanCong.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "5 · Phân công giảng viên",
+      "w": 1280,
+      "x": 1360,
+      "y": 2890
+    },
+    "TaiGio.dc.html": {
+      "expand": "fill",
+      "h": 2250,
+      "is_interactive": true,
+      "title": "6 · Tải giờ, biểu đồ, thống kê và xuất",
+      "w": 1280,
+      "x": 4080,
+      "y": 2890
+    },
+    "GiangVien.dc.html": {
+      "expand": "fill",
+      "h": 2050,
+      "is_interactive": true,
+      "title": "4 · Danh mục giảng viên",
+      "w": 1280,
+      "x": 5440,
+      "y": 2890
+    },
+    "PhanCongTuan.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "5b · Phân công theo tuần và block",
+      "w": 1280,
+      "x": 6800,
+      "y": 2890
+    },
+    "S-A1.dc.html": {
+      "h": 1000,
+      "title": "A1 · Lần đầu mở: chưa có hồ sơ, chưa có file",
+      "w": 1280,
+      "x": 0,
+      "y": 6200,
+      "expand": "fill"
+    },
+    "S-A2.dc.html": {
+      "h": 640,
+      "title": "A2 · Có nhiều hồ sơ trong máy, vừa lưu file hồ sơ",
+      "w": 1280,
+      "x": 1360,
+      "y": 6200,
+      "expand": "fill"
+    },
+    "S-A3.dc.html": {
+      "h": 640,
+      "title": "A3 · Mở file hồ sơ trùng với hồ sơ đã có",
+      "w": 1280,
+      "x": 2720,
+      "y": 6200,
+      "expand": "fill"
+    },
+    "S-A4.dc.html": {
+      "h": 640,
+      "title": "A4 · Xoá hồ sơ khỏi máy",
+      "w": 1280,
+      "x": 4080,
+      "y": 6200,
+      "expand": "fill"
+    },
+    "S-A5.dc.html": {
+      "h": 560,
+      "title": "A5 · File không nhận ra được",
+      "w": 1280,
+      "x": 5440,
+      "y": 6200,
+      "expand": "fill"
+    },
+    "S-A6.dc.html": {
+      "h": 900,
+      "title": "A6 · Nhận diện kiểu “danh sách dòng”, thiếu ngày bắt đầu",
+      "w": 1280,
+      "x": 0,
+      "y": 7320,
+      "expand": "fill"
+    },
+    "S-A7.dc.html": {
+      "h": 640,
+      "title": "A7 · Xác nhận thông tin đã xong, được sang bước 3",
+      "w": 1280,
+      "x": 1360,
+      "y": 7320,
+      "expand": "fill"
+    },
+    "S-A8.dc.html": {
+      "h": 800,
+      "title": "A8 · Hộp “Ô cần xem / Ô lệch cột”",
+      "w": 1280,
+      "x": 2720,
+      "y": 7320,
+      "expand": "fill"
+    },
+    "S-A9.dc.html": {
+      "h": 640,
+      "title": "A9 · Nhập file mới khi đã có file cũ",
+      "w": 1280,
+      "x": 4080,
+      "y": 7320,
+      "expand": "fill"
+    },
+    "S-A10.dc.html": {
+      "h": 560,
+      "title": "A10 · Bấm sang bước sau khi chưa xác nhận xong",
+      "w": 1280,
+      "x": 5440,
+      "y": 7320,
+      "expand": "fill"
+    },
+    "S-B1.dc.html": {
+      "h": 900,
+      "title": "B1 · Hộp Thêm môn (đủ thông tin)",
+      "w": 1280,
+      "x": 0,
+      "y": 8820,
+      "expand": "fill"
+    },
+    "S-B2.dc.html": {
+      "h": 800,
+      "title": "B2 · Thêm môn với “GV tự xếp lịch”",
+      "w": 1280,
+      "x": 1360,
+      "y": 8820,
+      "expand": "fill"
+    },
+    "S-B3.dc.html": {
+      "h": 600,
+      "title": "B3 · Xoá môn đã thêm tay",
+      "w": 1280,
+      "x": 2720,
+      "y": 8820,
+      "expand": "fill"
+    },
+    "S-B4.dc.html": {
+      "h": 600,
+      "title": "B4 · Xoá ca học trong Hồ sơ trường",
+      "w": 1280,
+      "x": 4080,
+      "y": 8820,
+      "expand": "fill"
+    },
+    "S-B5.dc.html": {
+      "h": 760,
+      "title": "B5 · Danh mục giảng viên còn trống",
+      "w": 1280,
+      "x": 5440,
+      "y": 8820,
+      "expand": "fill"
+    },
+    "S-B6.dc.html": {
+      "h": 700,
+      "title": "B6 · Hộp Thêm giảng viên",
+      "w": 1280,
+      "x": 0,
+      "y": 9840,
+      "expand": "fill"
+    },
+    "S-B7.dc.html": {
+      "h": 600,
+      "title": "B7 · Xoá giảng viên đang có phân công",
+      "w": 1280,
+      "x": 1360,
+      "y": 9840,
+      "expand": "fill"
+    },
+    "S-B8.dc.html": {
+      "h": 700,
+      "title": "B8 · Chọn nhanh ai dạy một môn",
+      "w": 1280,
+      "x": 2720,
+      "y": 9840,
+      "expand": "fill"
+    },
+    "S-B9.dc.html": {
+      "h": 800,
+      "title": "B9 · Chép từ học kỳ trước, lấy kinh nghiệm phân công",
+      "w": 1280,
+      "x": 4080,
+      "y": 9840,
+      "expand": "fill"
+    },
+    "S-C1.dc.html": {
+      "h": 1100,
+      "title": "C1 · Phân công (bản v5): danh sách GV, lịch, kiểm tra luật",
+      "w": 1280,
+      "x": 0,
+      "y": 11240,
+      "expand": "fill"
+    },
+    "S-C2.dc.html": {
+      "h": 760,
+      "title": "C2 · Phân công khi chưa có GV hoặc chưa có môn",
+      "w": 1280,
+      "x": 1360,
+      "y": 11240,
+      "expand": "fill"
+    },
+    "S-C3.dc.html": {
+      "h": 1100,
+      "title": "C3 · Bấm “+ chọn GV”: ai rảnh, ai bị trùng",
+      "w": 1280,
+      "x": 2720,
+      "y": 11240,
+      "expand": "fill"
+    },
+    "S-C4.dc.html": {
+      "h": 1100,
+      "title": "C4 · Kéo GV vào buổi mà GV chỉ bận vài tuần",
+      "w": 1280,
+      "x": 4080,
+      "y": 11240,
+      "expand": "fill"
+    },
+    "S-C5.dc.html": {
+      "h": 1100,
+      "title": "C5 · Kết quả: GV dạy một phần các tuần",
+      "w": 1280,
+      "x": 5440,
+      "y": 11240,
+      "expand": "fill"
+    },
+    "S-C6.dc.html": {
+      "h": 1100,
+      "title": "C6 · Không xếp được vì trùng giờ cả học kỳ hoặc vượt tiết",
+      "w": 1280,
+      "x": 0,
+      "y": 12460,
+      "expand": "fill"
+    },
+    "S-C7.dc.html": {
+      "h": 1100,
+      "title": "C7 · Xếp tay một GV phạm luật (không được dạy môn)",
+      "w": 1280,
+      "x": 1360,
+      "y": 12460,
+      "expand": "fill"
+    },
+    "S-C8.dc.html": {
+      "h": 1100,
+      "title": "C8 · Cảnh báo: trùng giờ, vượt tiết/ngày, ngày lễ, cặp GV",
+      "w": 1280,
+      "x": 2720,
+      "y": 12460,
+      "expand": "fill"
+    },
+    "S-C9.dc.html": {
+      "h": 1100,
+      "title": "C9 · Chi tiết một buổi: vai trò, nhóm, tuần dạy, chia giờ",
+      "w": 1280,
+      "x": 4080,
+      "y": 12460,
+      "expand": "fill"
+    },
+    "S-C10.dc.html": {
+      "h": 1100,
+      "title": "C10 · Thả GV vào buổi đã khoá hoặc đã đủ người",
+      "w": 1280,
+      "x": 5440,
+      "y": 12460,
+      "expand": "fill"
+    },
+    "S-D1.dc.html": {
+      "h": 1100,
+      "title": "D1 · Xếp tự động: đang tải bộ giải",
+      "w": 1280,
+      "x": 0,
+      "y": 14160,
+      "expand": "fill"
+    },
+    "S-D2.dc.html": {
+      "h": 1100,
+      "title": "D2 · Xếp tự động: đang cải thiện phương án",
+      "w": 1280,
+      "x": 1360,
+      "y": 14160,
+      "expand": "fill"
+    },
+    "S-D3.dc.html": {
+      "h": 1100,
+      "title": "D3 · Xếp xong, đủ người",
+      "w": 1280,
+      "x": 2720,
+      "y": 14160,
+      "expand": "fill"
+    },
+    "S-D4.dc.html": {
+      "h": 1100,
+      "title": "D4 · Người dùng bấm Dừng",
+      "w": 1280,
+      "x": 4080,
+      "y": 14160,
+      "expand": "fill"
+    },
+    "S-D5.dc.html": {
+      "h": 1100,
+      "title": "D5 · Máy không chạy được bộ giải chính xác",
+      "w": 1280,
+      "x": 5440,
+      "y": 14160,
+      "expand": "fill"
+    },
+    "S-D6.dc.html": {
+      "h": 1100,
+      "title": "D6 · Chưa xếp trọn được, có gợi ý nới luật",
+      "w": 1280,
+      "x": 0,
+      "y": 15380,
+      "expand": "fill"
+    },
+    "S-D7.dc.html": {
+      "h": 1100,
+      "title": "D7 · Không có lời giải kể cả khi nới luật",
+      "w": 1280,
+      "x": 1360,
+      "y": 15380,
+      "expand": "fill"
+    },
+    "S-D8.dc.html": {
+      "h": 1100,
+      "title": "D8 · Hết phương án khác",
+      "w": 1280,
+      "x": 2720,
+      "y": 15380,
+      "expand": "fill"
+    },
+    "S-D9.dc.html": {
+      "h": 1100,
+      "title": "D9 · Lưu, mở và so sánh các phương án",
+      "w": 1280,
+      "x": 4080,
+      "y": 15380,
+      "expand": "fill"
+    },
+    "S-D10.dc.html": {
+      "h": 900,
+      "title": "D10 · Xuất file và các thông báo khi xuất",
+      "w": 1280,
+      "x": 5440,
+      "y": 15380,
+      "expand": "fill"
+    },
+    "S-D11.dc.html": {
+      "h": 700,
+      "title": "D11 · Tải giờ khi chưa phân công",
+      "w": 1280,
+      "x": 0,
+      "y": 16600,
+      "expand": "fill"
+    },
+    "S-E1.dc.html": {
+      "h": 844,
+      "title": "E1 · Điện thoại: chưa có hồ sơ",
+      "w": 390,
+      "x": 0,
+      "y": 17900
+    },
+    "S-E2.dc.html": {
+      "h": 844,
+      "title": "E2 · Điện thoại: chọn GV, ai rảnh ai bị trùng",
+      "w": 390,
+      "x": 470,
+      "y": 17900
+    },
+    "S-E3.dc.html": {
+      "h": 844,
+      "title": "E3 · Điện thoại: đang xếp tự động",
+      "w": 390,
+      "x": 940,
+      "y": 17900
+    },
+    "S-E4.dc.html": {
+      "h": 844,
+      "title": "E4 · Điện thoại: kiểm tra luật",
+      "w": 390,
+      "x": 1410,
+      "y": 17900
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-28T02:45:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "r1": {
+      "kind": "title1",
+      "maxW": 4000,
+      "text": "Máy tính · từ hồ sơ trường tới nhập file",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "r2": {
+      "kind": "title1",
+      "maxW": 4000,
+      "text": "Máy tính · danh mục, phân công, tải giờ",
+      "w": 240,
+      "x": 0,
+      "y": 2590
+    },
+    "r3": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Điện thoại",
+      "w": 240,
+      "x": 0,
+      "y": 4710
+    },
+    "s1": {
+      "fill": "orange",
+      "text": "Mockup tĩnh, chưa có logic. Số liệu lấy từ Bảng phân phòng 7 tuần (trường B); tên GV là chỗ trống GV A, GV B… Chỗ ghi “suy đoán” là mình đoán, cần bạn xác nhận.",
+      "w": 420,
+      "x": 960,
+      "y": 5010
+    },
+    "tA": {
+      "kind": "title1",
+      "maxW": 6720,
+      "text": "Tình huống · bắt đầu, hồ sơ và nhập file",
+      "w": 240,
+      "x": 0,
+      "y": 5900
+    },
+    "tB": {
+      "kind": "title1",
+      "maxW": 6720,
+      "text": "Tình huống · môn và giảng viên",
+      "w": 240,
+      "x": 0,
+      "y": 8520
+    },
+    "tC": {
+      "kind": "title1",
+      "maxW": 6720,
+      "text": "Tình huống · phân công giảng viên",
+      "w": 240,
+      "x": 0,
+      "y": 10940
+    },
+    "tD": {
+      "kind": "title1",
+      "maxW": 6720,
+      "text": "Tình huống · xếp tự động, phương án, xuất",
+      "w": 240,
+      "x": 0,
+      "y": 13860
+    },
+    "tE": {
+      "kind": "title1",
+      "maxW": 2740,
+      "text": "Tình huống · điện thoại",
+      "w": 240,
+      "x": 0,
+      "y": 17600
+    },
+    "s2": {
+      "fill": "orange",
+      "text": "Các khung “Tình huống” vẽ lại từng màn và từng trạng thái của bản v5. Dải vàng trên cùng ghi mã (A1, C4…) và việc người dùng vừa làm. Nhãn bên phải: “Có trong v5” là đúng như bản hiện tại; “Có trong v5, đề xuất sửa” là màn có trong v5 nhưng mình vẽ lại khác đi; “Đề xuất” là v5 chưa có. Bình luận thẳng lên khung nào cần sửa.",
+      "w": 420,
+      "x": 6800,
+      "y": 6200
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "HoSoTruong.dc.html",
+    "NhapFile.dc.html",
+    "DanhMuc.dc.html",
+    "PhanCong.dc.html",
+    "TaiGio.dc.html",
+    "M-LichGV.dc.html",
+    "M-PhanCong.dc.html",
+    "GiangVien.dc.html",
+    "PhanCongTuan.dc.html",
+    "S-A1.dc.html",
+    "S-A2.dc.html",
+    "S-A3.dc.html",
+    "S-A4.dc.html",
+    "S-A5.dc.html",
+    "S-A6.dc.html",
+    "S-A7.dc.html",
+    "S-A8.dc.html",
+    "S-A9.dc.html",
+    "S-A10.dc.html",
+    "S-B1.dc.html",
+    "S-B2.dc.html",
+    "S-B3.dc.html",
+    "S-B4.dc.html",
+    "S-B5.dc.html",
+    "S-B6.dc.html",
+    "S-B7.dc.html",
+    "S-B8.dc.html",
+    "S-B9.dc.html",
+    "S-C1.dc.html",
+    "S-C2.dc.html",
+    "S-C3.dc.html",
+    "S-C4.dc.html",
+    "S-C5.dc.html",
+    "S-C6.dc.html",
+    "S-C7.dc.html",
+    "S-C8.dc.html",
+    "S-C9.dc.html",
+    "S-C10.dc.html",
+    "S-D1.dc.html",
+    "S-D2.dc.html",
+    "S-D3.dc.html",
+    "S-D4.dc.html",
+    "S-D5.dc.html",
+    "S-D6.dc.html",
+    "S-D7.dc.html",
+    "S-D8.dc.html",
+    "S-D9.dc.html",
+    "S-D10.dc.html",
+    "S-D11.dc.html",
+    "S-E1.dc.html",
+    "S-E2.dc.html",
+    "S-E3.dc.html",
+    "S-E4.dc.html"
+  ],
+  "pages": [],
+  "title": "Mockup công cụ xếp TKB dùng chung nhiều trường"
+}

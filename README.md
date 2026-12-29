@@ -7,6 +7,10 @@ Công cụ phân công giảng viên vào lịch phòng học mà Phòng Đào t
 - **Dùng ngay:** mở `index.html` bằng Chrome, Edge hoặc Firefox. Không cần mạng: thư viện đọc/ghi Excel và bộ giải HiGHS đã nhúng sẵn (khoảng 7 MB).
 - **Hướng dẫn:** xem `HUONG_DAN.md`.
 
+## Mockup giao diện
+
+Thư mục `mockup/` giữ mẫu giao diện đã duyệt ngày 29/12/2026 (10 màn, 44 tình huống) và ghi chú thay đổi cho bản 6 (`mockup/ghi-chu-code-v6.md`).
+
 ## Mã nguồn
 
 - `src/core.js`: đọc file của Phòng Đào tạo, lịch, ngày lễ, luật phân công, tải giờ, xuất lại đúng mẫu.

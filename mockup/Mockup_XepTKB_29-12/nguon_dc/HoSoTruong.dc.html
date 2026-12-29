@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hồ sơ trường</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F4F1;color:#1C1F23;font-family:Inter,system-ui,sans-serif}
+a{color:#2457C5}a:hover{color:#173C8C}
+.nv{color:#E6E8EB;text-decoration:none;padding:10px 12px;border-radius:6px;font-size:14px}
+.nv:hover{background:#2E333A;color:#fff}
+.nv.on{background:#fff;color:#1C1F23;font-weight:600}
+.card{background:#fff;border:1px solid #DEDDD8;border-radius:10px;padding:20px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #DEDDD8;border-radius:8px;font-size:13px;background:#fff}
+.t th,.t td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #ECEBE7;line-height:1.45}
+.t thead th{background:#F0EFEA;font-weight:600;color:#3D4249}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#EEF2FB;color:#1E4AA8;margin:1px 2px 1px 0}
+.warn{background:#FCEEE3;color:#9A3F06}.ok{background:#E6F2EA;color:#1D6B3A}.guess{background:#F3EAF9;color:#6B2A8F}
+.step{flex:1 1 160px;background:#fff;border:1px solid #DEDDD8;border-radius:10px;padding:14px;text-decoration:none;color:#1C1F23;display:flex;flex-direction:column;gap:6px}
+.step:hover{border-color:#2457C5;color:#1C1F23}
+</style>
+</helmet>
+<div style="min-height:100vh">
+<header style="background:#1C1F23;color:#fff;padding:10px 24px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center">
+<div style="font-weight:700;font-size:17px">Xếp TKB <span style="font-weight:400;color:#C9CDD3">· Hồ sơ: Trường B · HK2 2026-2027</span></div>
+<nav aria-label="Các bước" style="display:flex;flex-wrap:wrap;gap:4px">
+<a class="nv" href="Main.dc.html">Tổng quan</a><a class="nv on" href="HoSoTruong.dc.html">1 Hồ sơ trường</a><a class="nv" href="NhapFile.dc.html">2 Nhập file</a><a class="nv" href="DanhMuc.dc.html">3 Lớp · nhóm · môn</a><a class="nv" href="GiangVien.dc.html">4 Giảng viên</a><a class="nv" href="PhanCong.dc.html">5 Phân công</a><a class="nv" href="TaiGio.dc.html">6 Tải giờ &amp; xuất</a>
+</nav>
+</header>
+<main style="max-width:1200px;margin:0 auto;padding:28px 24px 48px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:28px">THÔNG TIN CHUNG</h1><p style="margin:0;color:#4A5058;font-size:14px">Làm một lần cho mỗi năm học. Các học kỳ sau chỉ cần sửa ngày bắt đầu và block. Người lập thời khoá biểu cần kiểm tra lại tên môn học ở bước sau</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label for="hs" style="font-size:13px;color:#4A5058">Hồ sơ đang dùng</label><select id="hs" style="padding:10px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;min-height:44px"><option>Trường B · 1 block 7 tuần (truong-b.json)</option><option>HUCE · Bộ môn LT&amp;LS Kiến trúc</option></select><button style="min-height:44px;padding:0 14px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit;font-size:14px">Mở file hồ sơ</button><button style="min-height:44px;padding:0 14px;border:0;background:#2457C5;color:#fff;border-radius:6px;font:inherit;font-size:14px;font-weight:600">Lưu file hồ sơ</button></div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px">
+
+<section class="card" style="display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-size:18px">Khung thời gian của học kỳ</h2>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-size:13px">
+<label style="display:flex;flex-direction:column;gap:4px">Năm học<select style="padding:10px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"><option>2025-2026</option><option selected>2026-2027</option><option>2027-2028</option></select></label><label style="display:flex;flex-direction:column;gap:4px">Học kỳ<select style="padding:10px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"><option>1</option><option selected>2</option><option>3</option></select></label><label style="display:flex;flex-direction:column;gap:4px">Block<select style="padding:10px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"><option selected>Block 1</option><option>Block 2</option></select></label>
+<label style="display:flex;flex-direction:column;gap:4px"><span>Thứ Hai của tuần đầu học kỳ</span><input type="date" value="2026-12-21" style="padding:9px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px"></label>
+<label style="display:flex;flex-direction:column;gap:4px">Tuần nghỉ riêng của trường<input value="chưa có" style="padding:10px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px"></label>
+</div>
+<p style="margin:0;font-size:13px;line-height:1.5;color:#4A5058"><span class="chip guess">suy đoán</span>Ngày 21/12/2026 do công cụ tự đoán: các ngày ghi trong file (21/12, 24/12, 29/12, 31/12, 11/1, 13/1) đều khớp đúng thứ của sheet chứa chúng.</p>
+<table class="t" style="width:100%">
+<thead><tr><th scope="col" style="width:22%">Block</th><th scope="col" style="width:18%">Tuần</th><th scope="col" style="width:30%">Từ – đến</th><th scope="col" style="width:30%">Ghi chú</th></tr></thead>
+<tbody>
+<tr><th scope="row">Block 1</th><td>1–7</td><td>21/12/2026 – 07/02/2027</td><td>File hiện có</td></tr>
+<tr><th scope="row">Block 2</th><td>8–14</td><td>08/02/2027 – …</td><td>“Lùi 7 tuần sau” rơi vào đây</td></tr>
+</tbody>
+</table>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px"><span style="color:#4A5058">Ngày học:</span><span class="chip ok">Thứ 2</span><span class="chip ok">Thứ 3</span><span class="chip ok">Thứ 4</span><span class="chip ok">Thứ 5</span><span class="chip ok">Thứ 6</span><span class="chip ok">Thứ 7</span><span class="chip" style="background:#EFEFEC;color:#4A5058">Chủ nhật</span></div>
+</section>
+
+<section class="card" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">Ca học và tiết</h2><button style="min-height:40px;padding:0 12px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit;font-size:13px">+ Thêm ca</button></div>
+<table class="t" style="width:100%">
+<thead><tr><th scope="col" style="width:16%">Ca</th><th scope="col" style="width:22%">Giờ</th><th scope="col" style="width:14%">Số tiết</th><th scope="col" style="width:18%">Tiết số</th><th scope="col" style="width:30%">Nguồn</th></tr></thead>
+<tbody>
+<tr><th scope="row">Sáng</th><td>7h30 – 11h10</td><td>4</td><td>1 – 4</td><td>Tiêu đề cột trong file</td></tr>
+<tr><th scope="row">Chiều</th><td>13h00 – 16h40</td><td>4</td><td>5 – 8</td><td>Tiêu đề cột trong file</td></tr>
+<tr><th scope="row">Tối</th><td>18h30 – 21h30</td><td>4</td><td>9 – 12</td><td>Bạn cho biết; học kỳ này chưa dùng</td></tr>
+</tbody>
+</table>
+<p style="margin:0;font-size:13px;color:#4A5058;line-height:1.5">Hồ sơ HUCE dùng cùng bảng này với 4 ca × 3 tiết: 1–3, 4–6, 7–9, 10–12.</p>
+</section>
+
+<section class="card" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">Ngày nghỉ lễ trong năm</h2><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" checked="" style="width:18px;height:18px">Cảnh báo khi buổi học rơi vào ngày nghỉ</label></div>
+<table class="t" style="width:100%">
+<thead><tr><th scope="col" style="width:30%">Ngày lễ</th><th scope="col" style="width:32%">Ngày nghỉ</th><th scope="col" style="width:38%">Trong block này</th></tr></thead>
+<tbody>
+<tr><th scope="row">Tết Dương lịch</th><td>01/01/2027</td><td><span class="chip warn">Thứ 6 tuần 2</span></td></tr>
+<tr><th scope="row">Tết Âm lịch</th><td>04/02 – 10/02/2027 (mùng 1 là 06/02)</td><td><span class="chip warn">Thứ 5, 6, 7 tuần 7</span></td></tr>
+<tr><th scope="row">Giỗ Tổ Hùng Vương</th><td>10/3 âm lịch, tự quy đổi</td><td>Ngoài block</td></tr>
+<tr><th scope="row">Giải phóng miền Nam, Quốc tế Lao động</th><td>30/4 và 1/5</td><td>Ngoài block</td></tr>
+<tr><th scope="row">Quốc khánh</th><td>2/9 và một ngày liền kề</td><td>Ngoài block</td></tr>
+<tr><th scope="row">Ngày Văn hoá Việt Nam</th><td>24/11</td><td>Ngoài block</td></tr>
+</tbody>
+</table>
+<p style="margin:0;font-size:13px;color:#4A5058;line-height:1.5">Danh sách có sẵn và dùng chung cho mọi trường. Lịch nghỉ Tết và ngày nghỉ bù đổi theo thông báo hằng năm, có thể sửa được. Có thể thêm ngày nghỉ riêng của trường.</p>
+<button style="align-self:flex-start;min-height:40px;padding:0 12px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit;font-size:13px">+ Thêm ngày nghỉ</button>
+</section>
+
+<section class="card" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">Quy đổi giờ <span style="font-weight:400;font-size:14px;color:#4A5058">· không bắt buộc</span></h2><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" checked="" style="width:18px;height:18px">Dùng quy đổi riêng cho trường này</label></div>
+<table class="t" style="width:100%">
+<thead><tr><th scope="col" style="width:30%">Loại buổi</th><th scope="col" style="width:20%">Tiết chuẩn mỗi buổi</th><th scope="col" style="width:20%">Hệ số</th><th scope="col" style="width:30%">Khi nhiều GV</th></tr></thead>
+<tbody>
+<tr><th scope="row">Lý thuyết</th><td>4</td><td>1,0</td><td>Chia theo buổi thật dạy</td></tr>
+<tr><th scope="row">Thực hành, hình hoạ</th><td>4</td><td><span class="chip warn">?</span></td><td>Mỗi nhóm một GV</td></tr>
+<tr><th scope="row">Đồ án</th><td>4</td><td>1,0</td><td>Chia đều số GV (HUCE ÷3)</td></tr>
+<tr><th scope="row">Online, LMS</th><td>4</td><td><span class="chip warn">?</span></td><td>Như lý thuyết</td></tr>
+</tbody>
+</table>
+</section>
+</div>
+
+<aside style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<section class="card" style="display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:18px">Phòng</h2>
+<p style="margin:0;font-size:13px;color:#4A5058;line-height:1.5">21 phòng lấy từ cột Phòng học. Bạn chỉ cần sửa loại phòng.</p>
+<table class="t" style="width:100%">
+<thead><tr><th scope="col" style="width:38%">Phòng</th><th scope="col" style="width:40%">Loại</th><th scope="col" style="width:22%">Tính trùng</th></tr></thead>
+<tbody>
+<tr><th scope="row">D1.1 – D1.5</th><td>Lý thuyết</td><td>Có</td></tr>
+<tr><th scope="row">D2.1 HH</th><td>Hình hoạ</td><td>Có</td></tr>
+<tr><th scope="row">D2.2 (P. Máy)</th><td>Phòng máy</td><td>Có</td></tr>
+<tr><th scope="row">E1.1 (P.CN May)</th><td>Xưởng may</td><td>Có</td></tr>
+<tr><th scope="row">C2.3 (8)</th><td>Lý thuyết <span class="chip guess">(8) là gì?</span></td><td>Có</td></tr>
+<tr><th scope="row">Ngoài trời</th><td>Ngoài trời</td><td>Không</td></tr>
+<tr><th scope="row">LMS</th><td>Học trực tuyến</td><td>Không</td></tr>
+</tbody>
+</table>
+</section>
+<section class="card" style="display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:18px">Nguyên tắc chung</h2>
+<div style="display:flex;flex-direction:column;gap:6px;font-size:14px">
+<span style="font-weight:600">Tối đa tiết dạy một ngày mỗi GV</span>
+<table class="t" style="width:100%"><thead><tr><th scope="col" style="width:60%">Ngày học có</th><th scope="col" style="width:40%">GV dạy tối đa</th></tr></thead>
+<tbody><tr><td>18 tiết (sáng, chiều, tối)</td><td><input type="number" value="9" aria-label="Tối đa tiết khi ngày có 18 tiết" style="width:64px;padding:8px;border:1px solid #C9C8C2;border-radius:6px;font:inherit"> tiết</td></tr>
+<tr><td>12 tiết</td><td><input type="number" value="8" aria-label="Tối đa tiết khi ngày có 12 tiết" style="width:64px;padding:8px;border:1px solid #C9C8C2;border-radius:6px;font:inherit"> tiết</td></tr></tbody></table>
+<span style="font-size:13px;color:#4A5058">Vượt mức thì không cho phân công, báo đỏ.</span>
+</div>
+<label style="display:flex;gap:10px;font-size:14px;align-items:center"><input type="checkbox" checked="" disabled="" aria-disabled="true" style="width:18px;height:18px">Không GV nào được trùng giờ (luôn bật)</label>
+<label style="display:flex;justify-content:space-between;gap:10px;font-size:14px;align-items:center">Số GV mặc định buổi đồ án<input type="number" value="3" style="width:64px;padding:8px;border:1px solid #C9C8C2;border-radius:6px;font:inherit"></label>
+
+<label style="display:flex;gap:10px;font-size:14px;align-items:center"><input type="checkbox" checked="" style="width:18px;height:18px">Cân tải trong bộ môn</label>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1720}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

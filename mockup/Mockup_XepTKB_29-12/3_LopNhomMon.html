@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>Mockup · Lớp, nhóm và môn</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F4F1;color:#1C1F23;font-family:Inter,system-ui,sans-serif}
+a{color:#2457C5}a:hover{color:#173C8C}
+.nv{color:#E6E8EB;text-decoration:none;padding:10px 12px;border-radius:6px;font-size:14px}
+.nv:hover{background:#2E333A;color:#fff}
+.nv.on{background:#fff;color:#1C1F23;font-weight:600}
+.card{background:#fff;border:1px solid #DEDDD8;border-radius:10px;padding:20px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #DEDDD8;border-radius:8px;font-size:13px;background:#fff}
+.t th,.t td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #ECEBE7;line-height:1.45}
+.t thead th{background:#F0EFEA;font-weight:600;color:#3D4249}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#EEF2FB;color:#1E4AA8;margin:1px 2px 1px 0}
+.warn{background:#FCEEE3;color:#9A3F06}.ok{background:#E6F2EA;color:#1D6B3A}.guess{background:#F3EAF9;color:#6B2A8F}
+.step{flex:1 1 160px;background:#fff;border:1px solid #DEDDD8;border-radius:10px;padding:14px;text-decoration:none;color:#1C1F23;display:flex;flex-direction:column;gap:6px}
+.step:hover{border-color:#2457C5;color:#1C1F23}
+.dm{table-layout:fixed;font-size:12.5px}
+.dm th,.dm td{padding:7px 6px;overflow-wrap:anywhere}
+.dm td input[type=number],.dm td select{width:100% !important;box-sizing:border-box;padding:5px 4px !important;font-size:12.5px !important}
+</style>
+
+<style>body{min-width:1280px}</style>
+</head>
+<body>
+
+<div style="min-height:100vh">
+<header style="background:#1C1F23;color:#fff;padding:10px 24px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center">
+<div style="font-weight:700;font-size:17px">Xếp TKB <span style="font-weight:400;color:#C9CDD3">· Hồ sơ: Trường B · HK2 2026-2027</span></div>
+<nav aria-label="Các bước" style="display:flex;flex-wrap:wrap;gap:4px">
+<a class="nv" href="0_TongQuan.html">Tổng quan</a><a class="nv" href="1_HoSoTruong.html">1 Hồ sơ trường</a><a class="nv" href="2_NhapFile.html">2 Nhập file</a><a class="nv on" href="3_LopNhomMon.html">3 Lớp · nhóm · môn</a><a class="nv" href="4_GiangVien.html">4 Giảng viên</a><a class="nv" href="5a_PhanCong_PhongCa.html">5 Phân công</a><a class="nv" href="6_TaiGio_Xuat.html">6 Tải giờ &amp; xuất</a>
+</nav>
+</header>
+<main style="max-width:1200px;margin:0 auto;padding:28px 24px 48px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:28px">THÔNG TIN TỔNG HỢP VỀ NGÀNH HỌC, KHOÁ HỌC, LỚP HỌC VÀ MÔN HỌC</h1><p style="margin:0;color:#4A5058;font-size:14px">Kiểm tra lại các thông tin về Ngành học, Khoá học, Lớp học, Nhóm.&nbsp;&nbsp;</p></div>
+
+<section class="card" style="display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:18px">Ngành · khoá · lớp · nhóm</h2>
+<table class="t" style="width:100%"><thead><tr><th scope="col" style="width:8%">Mã ngành</th><th scope="col" style="width:20%">Tên ngành</th><th scope="col" style="width:27%">Khoá · lớp</th><th scope="col" style="width:30%">Nhóm</th><th scope="col" style="width:15%">Ghi chú</th></tr></thead><tbody><tr><th scope="row">KT</th><td><input value="Kiến trúc" aria-label="Tên ngành KT" style="padding:6px 8px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:13px;width:100%;box-sizing:border-box"> <span class="chip guess">suy đoán</span></td><td>K31KT · K32KT · K33KT · K34KT</td><td>K33KT: nhóm 1–4 · K34KT: nhóm 1–3, N1, N2</td><td></td></tr><tr><th scope="row">ĐH</th><td><input value="Đồ hoạ" aria-label="Tên ngành ĐH" style="padding:6px 8px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:13px;width:100%;box-sizing:border-box"> <span class="chip guess">suy đoán</span></td><td>K31ĐH · K32ĐH · K33ĐH · K34ĐH</td><td>K31ĐH 1–6 · K32ĐH 1–6 · K33ĐH 1–5 · K34ĐH 1–6</td><td></td></tr><tr><th scope="row">NT</th><td><input value="Nội thất" aria-label="Tên ngành NT" style="padding:6px 8px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:13px;width:100%;box-sizing:border-box"> <span class="chip guess">suy đoán</span></td><td>K31NT – K34NT</td><td>—</td><td>Có lớp ghép NT + TT</td></tr><tr><th scope="row">TT</th><td><input value="Thời trang" aria-label="Tên ngành TT" style="padding:6px 8px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:13px;width:100%;box-sizing:border-box"> <span class="chip guess">suy đoán</span></td><td>K31TT – K34TT</td><td>—</td><td>Có lớp ghép NT + TT</td></tr></tbody></table>
+<p style="margin:0;font-size:13px;color:#4A5058">Mã ngành và lớp đọc từ mã lớp trong file. Tên ngành là đoán từ mã, bạn sửa được ngay trong bảng.</p>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+
+
+<section style="flex:1 1 100%;min-width:0;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+<h2 style="margin:0;font-size:18px">Môn học lấy từ file tổng</h2>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px"><label style="display:flex;gap:6px;align-items:center"><span>Nhóm chuyên môn/Bộ môn</span><select style="padding:9px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;background:#fff"><option>Tất cả bộ môn</option><option>Bộ môn 1</option><option>Bộ môn 2</option><option>Chưa gán bộ môn</option></select></label><input aria-label="Tìm môn" placeholder="Tìm môn…" style="padding:10px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;width:180px"><a href="#them-mon" style="display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid #2457C5;color:#2457C5;background:#fff;border-radius:6px;text-decoration:none;font-weight:600">+ Thêm môn</a></div>
+</div>
+<div>
+<table class="t dm" style="width:100%">
+<thead><tr><th scope="col" style="width:5%">Chọn</th><th scope="col" style="width:18%">Môn</th><th scope="col" style="width:8%">Loại</th><th scope="col" style="width:8%">GV mỗi buổi</th><th scope="col" style="width:11%">Chia GV (tự chọn theo số GV)</th><th scope="col" style="width:8%">Ngày học</th><th scope="col" style="width:12%">Giờ học</th><th scope="col" style="width:12%">Phòng học</th><th scope="col" style="width:18%">Lớp · nhóm · buổi/tuần</th></tr></thead>
+<tbody>
+<tr><td><input type="checkbox" checked="" aria-label="Nhận Lịch sử kiến trúc" style="width:18px;height:18px"></td><th scope="row">Lịch sử kiến trúc</th><td>Lý thuyết</td><td><input type="number" min="1" max="20" value="1" aria-label="Số GV mỗi buổi môn Lịch sử kiến trúc" style="width:56px;padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit"></td><td><select aria-label="Cách chia GV môn Lịch sử kiến trúc" style="padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;background:#fff"><option selected="">Theo tuần</option><option>Cùng buổi</option><option>Theo nhóm</option></select></td><td>Thứ 2</td><td>Chiều 13h00–16h40</td><td>C2.3 (8)</td><td>K33KT · 1</td></tr>
+<tr><td><input type="checkbox" checked="" aria-label="Nhận Lý thuyết sáng tác" style="width:18px;height:18px"></td><th scope="row">Lý thuyết sáng tác</th><td>Lý thuyết</td><td><input type="number" min="1" max="20" value="1" aria-label="Số GV mỗi buổi môn Lý thuyết sáng tác" style="width:56px;padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit"></td><td><select aria-label="Cách chia GV môn Lý thuyết sáng tác" style="padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;background:#fff"><option selected="">Theo tuần</option><option>Cùng buổi</option><option>Theo nhóm</option></select></td><td>Thứ 3</td><td>Chiều 13h00–16h40</td><td>C2.3 (8)</td><td>K33KT · 1</td></tr>
+<tr><td><input type="checkbox" checked="" aria-label="Nhận Nghiên cứu kiến trúc truyền thống" style="width:18px;height:18px"></td><th scope="row">Nghiên cứu kiến trúc truyền thống</th><td>Lý thuyết</td><td><input type="number" min="1" max="20" value="1" aria-label="Số GV mỗi buổi môn Nghiên cứu kiến trúc truyền thống" style="width:56px;padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit"></td><td><select aria-label="Cách chia GV môn Nghiên cứu kiến trúc truyền thống" style="padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;background:#fff"><option selected="">Theo tuần</option><option>Cùng buổi</option><option>Theo nhóm</option></select></td><td>Thứ 4</td><td>Sáng 7h30–11h10</td><td>D1.2</td><td>K31KT · 1</td></tr>
+<tr><td><input type="checkbox" checked="" aria-label="Nhận Nguyên lý thiết kế nhà ở" style="width:18px;height:18px"></td><th scope="row">Nguyên lý thiết kế nhà ở</th><td>Lý thuyết</td><td><input type="number" min="1" max="20" value="1" aria-label="Số GV mỗi buổi môn Nguyên lý thiết kế nhà ở" style="width:56px;padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit"></td><td><select aria-label="Cách chia GV môn Nguyên lý thiết kế nhà ở" style="padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;background:#fff"><option selected="">Theo tuần</option><option>Cùng buổi</option><option>Theo nhóm</option></select></td><td>Thứ 2</td><td>Chiều 13h00–16h40</td><td>E2.1</td><td>K34KT cả lớp · 1</td></tr>
+<tr><td><input type="checkbox" checked="" aria-label="Nhận Đồ án 5" style="width:18px;height:18px"></td><th scope="row">Đồ án 5: công trình văn hoá</th><td>Đồ án</td><td><input type="number" min="1" max="20" value="3" aria-label="Số GV mỗi buổi môn Đồ án 5: công trình văn hoá" style="width:56px;padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit"></td><td><select aria-label="Cách chia GV môn Đồ án 5: công trình văn hoá" style="padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;background:#fff"><option>Theo tuần</option><option selected="">Cùng buổi</option><option>Theo nhóm</option></select></td><td>Thứ 4</td><td>Chiều 13h00–16h40</td><td>D2.3</td><td>K32KT · 1</td></tr>
+<tr><td><input type="checkbox" checked="" aria-label="Nhận Đồ án 3" style="width:18px;height:18px"></td><th scope="row">Đồ án 3: công trình giáo dục</th><td>Đồ án</td><td><input type="number" min="1" max="20" value="4" aria-label="Số GV mỗi buổi môn Đồ án 3: công trình giáo dục" style="width:56px;padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit"></td><td><select aria-label="Cách chia GV môn Đồ án 3: công trình giáo dục" style="padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;background:#fff"><option>Theo tuần</option><option selected="">Cùng buổi</option><option>Theo nhóm</option></select></td><td>Thứ 6</td><td>Sáng 7h30–11h10</td><td>E2.1</td><td>K33KT · 1</td></tr>
+<tr><td><input type="checkbox" checked="" aria-label="Nhận Vẽ ghi" style="width:18px;height:18px"></td><th scope="row">Vẽ ghi</th><td>Thực hành</td><td><input type="number" min="1" max="20" value="2" aria-label="Số GV mỗi buổi môn Vẽ ghi" style="width:56px;padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit"></td><td><select aria-label="Cách chia GV môn Vẽ ghi" style="padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;background:#fff"><option>Theo tuần</option><option selected="">Cùng buổi</option><option>Theo nhóm</option></select></td><td>Thứ 4</td><td>Sáng và chiều</td><td>C2.5 (6), D1.5</td><td>K33KT nhóm 1–4 · 2</td></tr>
+<tr><td><input type="checkbox" aria-label="Nhận Hình họa 2" style="width:18px;height:18px"></td><th scope="row">Hình họa 2</th><td>Thực hành</td><td><input type="number" min="1" max="20" value="1" aria-label="Số GV mỗi buổi môn Hình họa 2" style="width:56px;padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit"></td><td><select aria-label="Cách chia GV môn Hình họa 2" style="padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;background:#fff"><option selected="">Theo tuần</option><option>Cùng buổi</option><option>Theo nhóm</option></select></td><td>Thứ 2–7</td><td>Nhiều buổi</td><td>D2.1, E2.3, E2.4</td><td>K34ĐH 1–6, K34KT 1–3 · 16</td></tr>
+<tr><td><input type="checkbox" aria-label="Nhận Tiếng anh cơ bản 2" style="width:18px;height:18px"></td><th scope="row">Tiếng anh cơ bản 2</th><td>Lý thuyết</td><td><input type="number" min="1" max="20" value="1" aria-label="Số GV mỗi buổi môn Tiếng anh cơ bản 2" style="width:56px;padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit"></td><td><select aria-label="Cách chia GV môn Tiếng anh cơ bản 2" style="padding:6px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;background:#fff"><option selected="">Theo tuần</option><option>Cùng buổi</option><option>Theo nhóm</option></select></td><td>Thứ 3–5</td><td>Nhiều buổi</td><td>Nhiều phòng</td><td>Nhiều lớp · 8</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin:0;font-size:13px;color:#4A5058;line-height:1.5"><span class="chip guess">suy đoán</span>Dấu tích ở đây là ví dụ. Người lập biểu gán mỗi môn cho một hoặc nhiều bộ môn; việc gán được lưu trong file hồ sơ cho các học kỳ sau. Môn lý thuyết cho nhiều nhóm học chung; đồ án, sáng tác, thực hành chia nhóm. Số GV mỗi buổi đặt riêng cho từng môn, mặc định lấy theo loại môn. Cách chia GV tự chọn: 1 GV thì Theo tuần, từ 2 GV thì Cùng buổi; người lập biểu đổi được trong danh sách. Loại môn đoán từ tên (“Đồ án”, “Hình họa”), bạn sửa được.</p>
+<div style="display:flex;justify-content:flex-end"><a href="4_GiangVien.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:#2457C5;color:#fff;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600">Sang bước 4: Giảng viên</a></div>
+</section>
+</div>
+
+<section id="them-mon" class="card" style="display:flex;flex-direction:column;gap:14px;border-color:#2457C5">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">Thêm môn</h2><label style="display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600"><input type="checkbox" style="width:20px;height:20px">GV tự xếp lịch</label></div>
+<p style="margin:0;font-size:13px;color:#4A5058;line-height:1.5">Dùng cho môn không có trong file của Phòng Đào tạo. Nếu tích “GV tự xếp lịch”, chỉ cần tên môn, lớp và GV; các ô ngày, giờ, phòng và phân bổ giờ sẽ ẩn đi.</p>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Tên môn<input value="Chuyên đề tự chọn" style="padding:9px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Loại<select style="padding:9px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"><option>Lý thuyết</option><option>Thực hành</option><option>Đồ án</option><option>Sáng tác</option><option>Workshop</option></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Số GV mỗi buổi<input type="number" min="1" value="1" style="padding:9px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Chia GV<select style="padding:9px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"><option>Theo tuần</option><option>Cùng buổi</option><option>Theo nhóm</option></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Lớp · nhóm<input value="K32KT" style="padding:9px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Bộ môn<select style="padding:9px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"><option>Bộ môn 1</option><option>Bộ môn 2</option></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Phòng học<select style="padding:9px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"><option>D1.3</option><option>D1.4</option><option>LMS</option><option>Ngoài trời</option></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Ca học<select style="padding:9px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"><option>Chiều 13h00–16h40</option><option>Sáng 7h30–11h10</option><option>Tối 18h30–21h30</option></select></label>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;font-size:13px"><span>Ngày học trong tuần</span><div><label style="display:inline-flex;gap:4px;align-items:center;margin-right:8px"><input type="checkbox" style="width:18px;height:18px">Thứ 2</label><label style="display:inline-flex;gap:4px;align-items:center;margin-right:8px"><input type="checkbox" style="width:18px;height:18px">Thứ 3</label><label style="display:inline-flex;gap:4px;align-items:center;margin-right:8px"><input type="checkbox" style="width:18px;height:18px">Thứ 4</label><label style="display:inline-flex;gap:4px;align-items:center;margin-right:8px"><input type="checkbox" checked="" style="width:18px;height:18px">Thứ 5</label><label style="display:inline-flex;gap:4px;align-items:center;margin-right:8px"><input type="checkbox" style="width:18px;height:18px">Thứ 6</label><label style="display:inline-flex;gap:4px;align-items:center;margin-right:8px"><input type="checkbox" style="width:18px;height:18px">Thứ 7</label></div></div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Phân bổ giờ: tổng số tiết<input type="number" value="28" style="padding:9px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Tiết lý thuyết<input type="number" value="20" style="padding:9px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Tiết thực hành<input type="number" value="8" style="padding:9px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Tuần học<input value="1–7" style="padding:9px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"></label>
+</div>
+<p style="margin:0;font-size:13px;color:#4A5058">Kiểm tra ngay: D1.3 chiều Thứ 5 còn trống; lớp K32KT không có buổi khác chiều Thứ 5; ngày 31/12 không phải ngày lễ.</p>
+<div style="display:flex;gap:10px;justify-content:flex-end"><button style="min-height:44px;padding:0 16px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit;font-size:14px">Huỷ</button><button style="min-height:44px;padding:0 18px;border:0;background:#2457C5;color:#fff;border-radius:6px;font:inherit;font-size:14px;font-weight:600">Thêm môn</button></div>
+</section>
+</main>
+</div>
+
+</body>
+</html>

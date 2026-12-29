@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tổng quan công cụ xếp TKB</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F4F1;color:#1C1F23;font-family:Inter,system-ui,sans-serif}
+a{color:#2457C5}a:hover{color:#173C8C}
+.nv{color:#E6E8EB;text-decoration:none;padding:10px 12px;border-radius:6px;font-size:14px}
+.nv:hover{background:#2E333A;color:#fff}
+.nv.on{background:#fff;color:#1C1F23;font-weight:600}
+.card{background:#fff;border:1px solid #DEDDD8;border-radius:10px;padding:20px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #DEDDD8;border-radius:8px;font-size:13px;background:#fff}
+.t th,.t td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #ECEBE7;line-height:1.45}
+.t thead th{background:#F0EFEA;font-weight:600;color:#3D4249}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#EEF2FB;color:#1E4AA8;margin:1px 2px 1px 0}
+.warn{background:#FCEEE3;color:#9A3F06}.ok{background:#E6F2EA;color:#1D6B3A}.guess{background:#F3EAF9;color:#6B2A8F}
+.step{flex:1 1 160px;background:#fff;border:1px solid #DEDDD8;border-radius:10px;padding:14px;text-decoration:none;color:#1C1F23;display:flex;flex-direction:column;gap:6px}
+.step:hover{border-color:#2457C5;color:#1C1F23}
+</style>
+</helmet>
+<div style="min-height:100vh">
+<header style="background:#1C1F23;color:#fff;padding:10px 24px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center">
+<div style="font-weight:700;font-size:17px">Xếp TKB <span style="font-weight:400;color:#C9CDD3">· Hồ sơ: Trường B · HK2 2026-2027</span></div>
+<nav aria-label="Các bước" style="display:flex;flex-wrap:wrap;gap:4px">
+<a class="nv on" href="Main.dc.html">Tổng quan</a><a class="nv" href="HoSoTruong.dc.html">1 Hồ sơ trường</a><a class="nv" href="NhapFile.dc.html">2 Nhập file</a><a class="nv" href="DanhMuc.dc.html">3 Lớp · nhóm · môn</a><a class="nv" href="GiangVien.dc.html">4 Giảng viên</a><a class="nv" href="PhanCong.dc.html">5 Phân công</a><a class="nv" href="TaiGio.dc.html">6 Tải giờ &amp; xuất</a>
+</nav>
+</header>
+<main style="max-width:1200px;margin:0 auto;padding:32px 24px 48px;display:flex;flex-direction:column;gap:28px">
+<section style="display:flex;flex-direction:column;gap:10px">
+<h1 style="margin:0;font-size:34px;line-height:1.2">CÔNG CỤ XẾP THỜI KHÓA BIỂU</h1>
+<p style="margin:0;font-size:16px;line-height:1.55;color:#4A5058;max-width:860px">Trường có một <b>hồ sơ</b> riêng: ca học, số tiết, ngày bắt đầu, block, phòng, cách tính giờ. File nào của phòng đào tạo cũng được quy về một đơn vị chung là <b>buổi học</b>. Nhóm chuyên môn hoặc Bộ môn chỉ việc gán giảng viên vào từng buổi, rồi xuất lại đúng bảng mẫu của trường. Công cụ chạy offline; mỗi trường lưu thành một file hồ sơ riêng.</p>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:20px">Các bước thực hiện</h2>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch">
+<a class="step" href="HoSoTruong.dc.html"><span style="font-size:12px;color:#5B616A">Bước 1 · làm một lần mỗi trường</span><b>Hồ sơ trường</b><span style="font-size:13px;color:#4A5058;line-height:1.45">Ca, tiết, ngày học, block, phòng, quy đổi giờ</span></a>
+<a class="step" href="NhapFile.dc.html"><span style="font-size:12px;color:#5B616A">Bước 2 · mỗi học kỳ</span><b>Nhập file và ghép cột</b><span style="font-size:13px;color:#4A5058;line-height:1.45">Nhận dạng mẫu, tách lớp, nhóm, ghi chú ngày</span></a>
+<a class="step" href="DanhMuc.dc.html"><span style="font-size:12px;color:#5B616A">Bước 3</span><b>Rà lớp, nhóm, môn</b><span style="font-size:13px;color:#4A5058;line-height:1.45">Gộp tên trùng, gán môn cho một hoặc nhiều bộ môn</span></a>
+<a class="step" href="GiangVien.dc.html"><span style="font-size:12px;color:#5B616A">Bước 4</span><b>Giảng viên</b><span style="font-size:13px;color:#4A5058;line-height:1.45">Danh mục GV, môn được dạy, ràng buộc</span></a>
+<a class="step" href="PhanCong.dc.html"><span style="font-size:12px;color:#5B616A">Bước 5</span><b>Phân công GV</b><span style="font-size:13px;color:#4A5058;line-height:1.45">Một hay nhiều GV mỗi buổi; xem theo phòng, tuần, block</span></a>
+<a class="step" href="TaiGio.dc.html"><span style="font-size:12px;color:#5B616A">Bước 6</span><b>Tải giờ, kiểm tra, xuất</b><span style="font-size:13px;color:#4A5058;line-height:1.45">Biểu đồ, thống kê, TKB từng GV; xuất đúng mẫu trường</span></a>
+</div>
+</section>
+
+<section class="card" style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:20px">Khai báo thông tin chung</h2>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;font-size:13px">
+<label style="display:flex;flex-direction:column;gap:4px">Tên trường<input value="Trường B" style="padding:10px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px"></label>
+<label style="display:flex;flex-direction:column;gap:4px">Năm học<select style="padding:10px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"><option>2026-2027</option><option>2027-2028</option></select></label>
+<label style="display:flex;flex-direction:column;gap:4px">Học kỳ<select style="padding:10px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"><option>1</option><option selected>2</option><option>3</option></select></label><label style="display:flex;flex-direction:column;gap:4px">Block<select style="padding:10px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"><option selected>Block 1</option><option>Block 2</option></select></label>
+<label style="display:flex;flex-direction:column;gap:4px">Số ngày học trong tuần<input type="number" value="6" min="1" max="7" style="padding:10px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px"></label>
+<label style="display:flex;flex-direction:column;gap:4px">Số ca học trong ngày<input type="number" value="3" min="1" max="6" style="padding:10px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px"></label>
+<label style="display:flex;flex-direction:column;gap:4px">Số giờ học (tiết) trong một ca<input type="number" value="4" min="1" max="6" style="padding:10px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px"></label>
+</div>
+<div style="border:2px dashed #C9C8C2;border-radius:10px;padding:22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:#FAFAF8">
+<div style="display:flex;flex-direction:column;gap:4px"><b style="font-size:15px">Tải file lịch từ Phòng Đào tạo</b><span style="font-size:13px;color:#4A5058">Kéo file Excel vào đây. Công cụ tự nhận ra kiểu file.</span></div>
+<label style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:#2457C5;color:#fff;border-radius:6px;font-size:14px;font-weight:600">Chọn file<input type="file" accept=".xlsx,.xls,.csv" style="display:none"></label>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid #DEDDD8;border-radius:8px;font-size:14px">
+<span><b>Bảng phân phòng 7 tuần đầu kì II NH 2026-2027.xlsx</b> <span class="chip ok">Lưới phòng × buổi · 6 sheet · 158 buổi</span></span>
+<a href="NhapFile.dc.html" style="font-size:14px;font-weight:600">Kiểm tra và ghép cột</a>
+</div>
+<div style="display:flex;justify-content:flex-end"><button style="min-height:44px;padding:0 18px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit;font-size:14px">Lưu thông tin chung</button></div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:20px">Mô hình dữ liệu</h2>
+<table class="t" style="width:100%">
+<thead><tr><th scope="col" style="width:16%">Khái niệm</th><th scope="col" style="width:34%">Thông tin chính</th><th scope="col" style="width:25%">HUCE</th><th scope="col" style="width:25%">Trường B</th></tr></thead>
+<tbody>
+<tr><th scope="row">Hồ sơ trường</th><td>Tên, đơn vị dùng, năm học, học kỳ, mẫu nhập đã lưu</td><td>Khoa KT&amp;QH, bộ môn LT&amp;LS</td><td>Một khoa nhiều ngành</td></tr>
+<tr><th scope="row">Ca học</th><td>Tên, giờ bắt đầu và kết thúc, số tiết, đánh số tiết</td><td>4 ca × 3 tiết (1–3, 4–6, 7–9, 10–12)</td><td>Sáng 7h30–11h10, chiều 13h00–16h40, tối; 4 tiết mỗi ca</td></tr>
+<tr><th scope="row">Đợt học, block</th><td>Ngày thứ Hai tuần 1, số tuần, các block, tuần nghỉ</td><td>Tuần 1 = tuần sớm nhất có môn; block 1 = 14 tuần</td><td>Một block 7 tuần, từ 21/12/2026 <span class="chip guess">suy đoán</span></td></tr>
+<tr><th scope="row">Phòng</th><td>Mã, loại (lý thuyết, máy, hình hoạ, xưởng, ngoài trời, LMS), sức chứa, có tính trùng hay không</td><td>Lấy từ cột Phòng</td><td>Hàng của lưới; LMS và Ngoài trời là phòng không tính trùng</td></tr>
+<tr><th scope="row">Ngành, khoá, lớp</th><td>Mã ngành, khoá, lớp, sĩ số, lớp ghép</td><td>Theo mã lớp của trường</td><td>K31–K34 × ĐH, TT, NT, KT; ghép như K34NT2+K34TT</td></tr>
+<tr><th scope="row">Nhóm</th><td>Nhóm thuộc lớp. Môn lý thuyết: nhiều nhóm học chung. Đồ án, sáng tác, thực hành: chia nhóm</td><td>Ít dùng</td><td>K33ĐH 4,5; K34KT N1, N2</td></tr>
+<tr><th scope="row">Môn học</th><td>Mã, tên, loại (lý thuyết, thực hành, đồ án, workshop), bộ môn phụ trách, số GV mặc định mỗi buổi</td><td>Đồ án 3 GV</td><td>Chưa có mã môn trong file</td></tr>
+<tr><th scope="row">Lớp học phần</th><td>Môn × tập lớp hoặc nhóm học cùng nhau</td><td>Một dòng một lớp</td><td>Một ô có thể gồm nhiều nhóm</td></tr>
+<tr><th scope="row">Buổi học</th><td>Lớp học phần × thứ × ca × phòng × tuần hoặc ngày cụ thể × hình thức (trực tiếp, online, LMS, ngoài trời)</td><td>Tiết × tuần</td><td>Phòng × ca; ngày lấy từ ghi chú như “học từ 29/12”</td></tr>
+<tr><th scope="row">Giảng viên</th><td>Họ tên, tên gọi, bộ môn, cơ hữu hay thỉnh giảng, môn được dạy, buổi bận, tải mục tiêu</td><td>Như bản ver43</td><td>Cột GV gần như trống, bộ môn điền</td></tr>
+<tr><th scope="row">Phân công</th><td>Buổi hoặc lớp học phần × GV × vai trò × tuần áp dụng × tỉ lệ giờ</td><td>Đồ án: giờ thực chia 3</td><td>Nhiều GV một môn</td></tr>
+<tr><th scope="row">Quy đổi giờ</th><td>Không bắt buộc. Tiết chuẩn theo loại hoạt động, hệ số online, cách chia khi nhiều GV</td><td>Tiết × hệ số</td><td>Khai báo riêng nếu cần</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="card" style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:20px">Một môn có nhiều giảng viên: ba kiểu</h2>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;font-size:14px;line-height:1.55">
+<div style="background:#F7F7F4;border-radius:8px;padding:14px"><b>Cùng buổi</b><br>Nhiều GV (có thể hơn 3) cùng hướng dẫn một buổi đồ án, một người chủ trì. Giờ chia đều hoặc theo vai trò.</div>
+<div style="background:#F7F7F4;border-radius:8px;padding:14px"><b>Chia theo tuần</b><br>GV A dạy tuần 1–4, GV B dạy tuần 5–7 của cùng một buổi. Giờ tính theo số buổi thật.</div>
+<div style="background:#F7F7F4;border-radius:8px;padding:14px"><b>Chia theo nhóm</b><br>Ô “K33KT3,4 Vẽ ghi” tách thành hai nhóm, mỗi nhóm một GV, cùng giờ khác phòng hoặc chung phòng.</div>
+</div>
+</section>
+
+<section class="card" style="display:flex;flex-direction:column;gap:12px;border-color:#B9DCC5;background:#F6FBF7">
+<h2 style="margin:0;font-size:20px">Hướng dẫn chung</h2>
+<ol style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.55">
+<li><b>Phạm vi:</b> chỉ gán giảng viên vào lịch phòng đã có. Phòng đào tạo gán phòng và môn.</li>
+<li><b>Nhóm Chuyên môn hoặc Bộ môn:</b> trường hợp tổng quát, gán cho GV của một hoặc nhiều Nhóm chuyên môn/bộ môn.</li>
+<li><b>Quy đổi giờ:</b> mỗi trường khai báo riêng nếu muốn, không bắt buộc.</li>
+<li><b>Nhiều GV:</b> Các giảng viên dạy cùng buổi, theo tuần, theo nhóm; một môn có thể nhiều hơn 1 GV</li>
+<li><b>Nhóm:</b> theo môn. Lý thuyết: nhiều nhóm học chung. Đồ án, sáng tác, thực hành: chia nhóm.</li>
+<li><b>Ca tối:</b> có dùng, 18h30–21h30; có thể không có</li>
+<li><b>Xuất:</b> trả lại đúng bảng mẫu của trường.</li>
+<li><b>Nơi chạy:</b> offline; lưu và xuất mỗi trường một file hồ sơ riêng.</li>
+<li><b>Ngày lễ:</b> cảnh báo khi buổi học rơi vào Tết Dương lịch, Tết Âm lịch, Giỗ Tổ Hùng Vương, 30/4 và 1/5, Quốc khánh, Ngày Văn hoá Việt Nam.</li>
+<li><b>Giới hạn một ngày:</b> ngày học 18 tiết thì mỗi GV dạy tối đa 9 tiết; ngày học 12 tiết thì tối đa 8 tiết. Không GV nào được trùng giờ.</li>
+</ol>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2480}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

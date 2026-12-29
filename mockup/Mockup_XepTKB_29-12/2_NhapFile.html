@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>Mockup · Nhập file và ghép cột</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F4F1;color:#1C1F23;font-family:Inter,system-ui,sans-serif}
+a{color:#2457C5}a:hover{color:#173C8C}
+.nv{color:#E6E8EB;text-decoration:none;padding:10px 12px;border-radius:6px;font-size:14px}
+.nv:hover{background:#2E333A;color:#fff}
+.nv.on{background:#fff;color:#1C1F23;font-weight:600}
+.card{background:#fff;border:1px solid #DEDDD8;border-radius:10px;padding:20px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #DEDDD8;border-radius:8px;font-size:13px;background:#fff}
+.t th,.t td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #ECEBE7;line-height:1.45}
+.t thead th{background:#F0EFEA;font-weight:600;color:#3D4249}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#EEF2FB;color:#1E4AA8;margin:1px 2px 1px 0}
+.warn{background:#FCEEE3;color:#9A3F06}.ok{background:#E6F2EA;color:#1D6B3A}.guess{background:#F3EAF9;color:#6B2A8F}
+.step{flex:1 1 160px;background:#fff;border:1px solid #DEDDD8;border-radius:10px;padding:14px;text-decoration:none;color:#1C1F23;display:flex;flex-direction:column;gap:6px}
+.step:hover{border-color:#2457C5;color:#1C1F23}
+</style>
+
+<style>body{min-width:1280px}</style>
+</head>
+<body>
+
+<div style="min-height:100vh">
+<header style="background:#1C1F23;color:#fff;padding:10px 24px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center">
+<div style="font-weight:700;font-size:17px">Xếp TKB <span style="font-weight:400;color:#C9CDD3">· Hồ sơ: Trường B · HK2 2026-2027</span></div>
+<nav aria-label="Các bước" style="display:flex;flex-wrap:wrap;gap:4px">
+<a class="nv" href="0_TongQuan.html">Tổng quan</a><a class="nv" href="1_HoSoTruong.html">1 Hồ sơ trường</a><a class="nv on" href="2_NhapFile.html">2 Nhập file</a><a class="nv" href="3_LopNhomMon.html">3 Lớp · nhóm · môn</a><a class="nv" href="4_GiangVien.html">4 Giảng viên</a><a class="nv" href="5a_PhanCong_PhongCa.html">5 Phân công</a><a class="nv" href="6_TaiGio_Xuat.html">6 Tải giờ &amp; xuất</a>
+</nav>
+</header>
+<main style="max-width:1200px;margin:0 auto;padding:28px 24px 48px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:28px">NHẬP THÔNG TIN TỪ PHÒNG ĐÀO TẠO</h1><p style="margin:0;color:#4A5058;font-size:14px">Bảng phân phòng 7 tuần đầu kì II NH 2026-2027 · 6 sheet · đọc được khoảng 158 buổi</p></div>
+
+<section class="card" style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between">
+<div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-size:18px">A. Kiểu file: tự nhận diện</h2><span style="font-size:14px;color:#3D4249;line-height:1.5">Lưới phòng × buổi: 6 sheet là Thứ 2 đến Thứ 7, hàng là phòng, mỗi ca 3 cột (mã lớp, môn, GV).</span></div>
+<span class="chip ok" style="font-size:13px">Đã nhận diện, không cần chọn</span>
+</section>
+
+<section class="card" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h2 style="margin:0;font-size:18px">B. Ghép cấu trúc</h2><span class="chip ok">Đã lưu thành mẫu nhập “Trường B · lưới phòng”</span></div>
+<table class="t" style="width:100%">
+<thead><tr><th scope="col" style="width:26%">Trong file</th><th scope="col" style="width:30%">Hiểu là</th><th scope="col" style="width:44%">Cách tìm</th></tr></thead>
+<tbody>
+<tr><th scope="row">Tên sheet “Thứ 2” … “Thứ 7”</th><td>Thứ</td><td>Đọc số trong tên sheet</td></tr>
+<tr><th scope="row">Dòng 3, cột A “PHÒNG HỌC”</th><td>Đầu bảng</td><td>Dòng chứa chữ “PHÒNG”</td></tr>
+<tr><th scope="row">“SÁNG (7h30-11h10)” cột B–D</th><td>Ca Sáng: Mã lớp · Môn · GV</td><td>Tên ca và giờ ghi trong ngoặc</td></tr>
+<tr><th scope="row">“CHIỀU (13h00-16h40)” cột E–G</th><td>Ca Chiều: Mã lớp · Môn · GV</td><td>Như trên</td></tr>
+<tr><th scope="row">Cột A từ dòng 5</th><td>Phòng</td><td>Mọi dòng có tên phòng, kể cả LMS, Ngoài trời</td></tr>
+<tr><th scope="row">Dòng 1–2</th><td>Bỏ qua</td><td>Tiêu đề, lời nhắc nghỉ báo trước</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="card" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h2 style="margin:0;font-size:18px">C. Đánh dấu lớp đặc biệt theo khoá</h2><span class="chip">2 lớp đã đánh dấu</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;font-size:13px">
+<label style="display:flex;flex-direction:column;gap:4px">Tên gọi của nhóm lớp đặc biệt<input value="Lớp đặc biệt" style="padding:9px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"></label>
+<label style="display:flex;flex-direction:column;gap:4px">Tự đánh dấu lớp có mã chứa<input placeholder="VD: KDE, CLC" style="padding:9px;border:1px solid #C9C8C2;border-radius:6px;font:inherit;font-size:14px;background:#fff"></label>
+</div>
+<table class="t" style="width:100%">
+<thead><tr><th scope="col" style="width:12%">Khoá</th><th scope="col" style="width:22%">Kiến trúc</th><th scope="col" style="width:22%">Thời trang</th><th scope="col" style="width:22%">Đồ hoạ</th><th scope="col" style="width:22%">Nội thất</th></tr></thead>
+<tbody>
+<tr><th scope="row">K31</th><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" aria-label="Lớp đặc biệt K31KT" style="width:18px;height:18px">K31KT</label></td><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" aria-label="Lớp đặc biệt K31TT" style="width:18px;height:18px">K31TT</label></td><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" aria-label="Lớp đặc biệt K31ĐH" style="width:18px;height:18px">K31ĐH</label></td><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" aria-label="Lớp đặc biệt K31NT" style="width:18px;height:18px">K31NT</label></td></tr>
+<tr><th scope="row">K32</th><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" aria-label="Lớp đặc biệt K32KT" style="width:18px;height:18px">K32KT</label></td><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" aria-label="Lớp đặc biệt K32TT" style="width:18px;height:18px">K32TT</label></td><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" aria-label="Lớp đặc biệt K32ĐH" style="width:18px;height:18px">K32ĐH</label></td><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" aria-label="Lớp đặc biệt K32NT" style="width:18px;height:18px">K32NT</label></td></tr>
+<tr><th scope="row">K33</th><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" checked="" aria-label="Lớp đặc biệt K33KT" style="width:18px;height:18px">K33KT</label></td><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" aria-label="Lớp đặc biệt K33TT" style="width:18px;height:18px">K33TT</label></td><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" aria-label="Lớp đặc biệt K33ĐH" style="width:18px;height:18px">K33ĐH</label></td><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" aria-label="Lớp đặc biệt K33NT" style="width:18px;height:18px">K33NT</label></td></tr>
+<tr><th scope="row">K34</th><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" checked="" aria-label="Lớp đặc biệt K34KT" style="width:18px;height:18px">K34KT</label></td><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" aria-label="Lớp đặc biệt K34TT" style="width:18px;height:18px">K34TT</label></td><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" aria-label="Lớp đặc biệt K34ĐH" style="width:18px;height:18px">K34ĐH</label></td><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" aria-label="Lớp đặc biệt K34NT" style="width:18px;height:18px">K34NT</label></td></tr>
+</tbody>
+</table>
+<p style="margin:0;font-size:13px;color:#4A5058;line-height:1.5">Lớp đánh dấu sẽ dùng cho cột “Dạy lớp đặc biệt” và “Được chủ trì lớp đặc biệt” ở danh mục giảng viên. Đánh dấu lưu trong file hồ sơ, các học kỳ sau tự áp dụng theo khoá. Tên ngành ở đầu cột là suy đoán từ mã lớp.</p>
+</section>
+
+<section class="card" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+<h2 style="margin:0;font-size:18px">D. Xem trước và tách thông tin</h2>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip ok">158 buổi</span><span class="chip">43 ô nhiều nhóm hoặc ghép</span><span class="chip">25 ô có ghi chú ngày</span><span class="chip warn" style="font-weight:600">Bắt buộc · còn 4 ô cần xem</span></div>
+</div>
+<p style="margin:0;font-size:13px;color:#4A5058;line-height:1.5">Ghi chú trong ngoặc ở tên môn được tách thành điều kiện ngày hoặc hình thức. Tên môn giữ phần trước ngoặc.</p>
+<div style="overflow-x:auto">
+<table class="t" style="width:100%;min-width:900px">
+<thead><tr><th scope="col" style="width:30%">Ô gốc</th><th scope="col" style="width:18%">Lớp · nhóm</th><th scope="col" style="width:20%">Ngày học</th><th scope="col" style="width:14%">Hình thức</th><th scope="col" style="width:18%">Kết quả</th></tr></thead>
+<tbody>
+<tr><td>T2 · C2.5 sáng · K33ĐH 1,2,3 · Sáng tác &amp; thiết kế logo</td><td>K33ĐH nhóm 1, 2, 3</td><td>Tuần 1–7</td><td>Trực tiếp</td><td><span class="chip ok">Đọc được</span></td></tr>
+<tr><td>T3 · D2.4 sáng · K34NT2+K34TT · Luật xa gần</td><td>Ghép K34NT2 và K34TT</td><td>Tuần 1–7</td><td>Trực tiếp</td><td><span class="chip ok">Đọc được</span></td></tr>
+<tr><td>T2 · E2.1 sáng · K33KT · Kinh tế chính trị Mác-Lênin (bắt đầu học từ 11/1)</td><td>K33KT</td><td>Từ 11/01/2027</td><td>Trực tiếp</td><td><span class="chip ok">Đọc được</span></td></tr>
+<tr><td>T3 · D1.5 chiều · K32NT 4 · Đồ án chuyên ngành 4 (Chỉ học ngày 29/12 sau đó xóa)</td><td>K32NT nhóm 4</td><td>Chỉ 29/12/2026</td><td>Trực tiếp</td><td><span class="chip ok">Đọc được</span></td></tr>
+<tr><td>T5 · C2.4 chiều · K34KT · Giải tích 1-N1,N2 (104 sinh viên)</td><td>K34KT nhóm N1, N2 · 104 SV</td><td>Tuần 1–7</td><td>Trực tiếp</td><td><span class="chip ok">Đọc được</span></td></tr>
+<tr><td>T2 · D2.2 chiều · K34ĐH2 · Tin học đại cương (online ngày 21/12/2026)</td><td>K34ĐH2</td><td>21/12 online, các tuần sau?</td><td>Online một buổi</td><td><span class="chip warn">Cần xem</span><button style="min-height:32px;padding:0 10px;margin-left:6px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit;font-size:12px">Xử lý</button></td></tr>
+<tr><td>T2 · D2.3 sáng · K31ĐH2, 3 · Sáng tác bộ bao bì sản phẩm (Nhóm 2 học online)</td><td>K31ĐH nhóm 2, 3</td><td>Tuần 1–7</td><td>Nhóm 2 online, nhóm 3 tại lớp</td><td><span class="chip warn">Cần xem</span><button style="min-height:32px;padding:0 10px;margin-left:6px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit;font-size:12px">Xử lý</button></td></tr>
+<tr><td>T5 · D1.2 sáng · Nội Thất · Hội đồng đánh giá đề tài, ý tưởng ĐATN (31/12)</td><td>Không phải lớp</td><td>Chỉ 31/12/2026</td><td>Sự kiện</td><td><span class="chip warn">Cần xem</span><button style="min-height:32px;padding:0 10px;margin-left:6px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit;font-size:12px">Xử lý</button></td></tr>
+<tr><td>T7 · D1.4 chiều · K32NT1 · Tiếng anh chuyên ngành · ThS. GVC … · Lùi 7 tuần sau</td><td>K32NT1</td><td>Block 2?</td><td>Trực tiếp</td><td><span class="chip warn">Lệch cột</span><button style="min-height:32px;padding:0 10px;margin-left:6px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit;font-size:12px">Xử lý</button></td></tr>
+</tbody>
+</table>
+</div>
+<section class="card" style="display: flex; flex-direction: column; gap: 10px; border-color: #E9C9A8; background-color: #FFFFFF">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin: 0; font-size: 16px; color: #1c1f23">Xác nhận thông tin</h2><span class="chip warn" style="font-weight:600">Bắt buộc · còn 3 mục</span></div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #1c1f23">Phải xử lý hết các mục này và các ô “Cần xem” ở bảng trên mới sang được bước 3.</p>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;font-size:13px;line-height:1.5">
+<div><span style="color: #1c1f23">“K34KT1” và “K34KTN1” có phải cùng một nhóm?</span><div style="display:flex;gap:6px;margin-top:6px"><button style="min-height: 36px; padding: 0 12px; border: 1px solid #C9C8C2; background: #fff; border-radius: 6px; font: inherit; color: #1c1f23">Gộp</button><button style="min-height: 36px; padding: 0 12px; border: 1px solid #C9C8C2; background: #fff; border-radius: 6px; font: inherit; color: #1c1f23">Giữ riêng</button></div></div>
+<div><span style="color: #1c1f23">“Cở sở thẩm mỹ 2” và “Cơ sở thẩm mỹ 2”: gộp thành một môn?</span><div style="display:flex;gap:6px;margin-top:6px"><button style="min-height:36px;padding:0 12px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit">Gộp</button><button style="min-height:36px;padding:0 12px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit">Giữ riêng</button></div></div>
+<div><span style="color: #1c1f23">“ST tranh khắc gỗ màu” là viết tắt của “Sáng tác tranh khắc gỗ màu”?</span><div style="display:flex;gap:6px;margin-top:6px"><button style="min-height: 36px; padding: 0 12px; border: 1px solid #C9C8C2; background: #fff; border-radius: 6px; font: inherit; color: #1c1f23">Gộp</button><button style="min-height: 36px; padding: 0 12px; border: 1px solid #C9C8C2; background: #fff; border-radius: 6px; font: inherit; color: #1c1f23">Giữ riêng</button></div></div>
+</div>
+</section>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end">
+<span style="font-size:13px;color:#9A3F06">Còn 4 ô cần xem và 3 mục xác nhận</span>
+<button style="min-height:44px;padding:0 16px;border:1px solid #C9C8C2;background:#fff;border-radius:6px;font:inherit;font-size:14px">Chỉ hiện ô cần xem</button>
+<button disabled="" aria-disabled="true" style="min-height:44px;padding:0 18px;background:#D9D8D3;color:#5B616A;border:0;border-radius:6px;font:inherit;font-size:14px;font-weight:600;cursor:not-allowed">Nhận 158 buổi, sang bước 3</button>
+</div>
+</section>
+</main>
+</div>
+
+</body>
+</html>
